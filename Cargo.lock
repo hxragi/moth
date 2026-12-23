@@ -5,7 +5,17 @@ version = 4
 [[package]]
 name = "moth-ids"
 version = "0.1.0"
+dependencies = [
+ "moth-test-utils",
+]
+
+[[package]]
+name = "moth-test-utils"
+version = "0.1.0"
 
 [[package]]
 name = "moth-types"
 version = "0.1.0"
+dependencies = [
+ "moth-test-utils",
+]
