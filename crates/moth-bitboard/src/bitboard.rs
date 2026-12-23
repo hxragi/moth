@@ -16,6 +16,35 @@ impl Bitboard {
     pub const fn is_empty(self) -> bool {
         self.0 == 0
     }
+
+    pub const fn is_not_empty(self) -> bool {
+        self.0 != 0
+    }
+
+    #[must_use]
+    pub const fn union(self, other: Self) -> Self {
+        Self(self.0 | other.0)
+    }
+
+    #[must_use]
+    pub const fn intersect(self, other: Self) -> Self {
+        Self(self.0 & other.0)
+    }
+
+    #[must_use]
+    pub const fn difference(self, other: Self) -> Self {
+        Self(self.0 & !other.0)
+    }
+
+    #[must_use]
+    pub const fn xor(self, other: Self) -> Self {
+        Self(self.0 ^ other.0)
+    }
+
+    #[must_use]
+    pub const fn complement(self) -> Self {
+        Self(!self.0)
+    }
 }
 
 #[cfg(test)]
@@ -52,13 +81,82 @@ mod tests {
 
     #[test]
     fn is_empty_false_for_non_empty() {
-        let bb = Bitboard::from_bits(1);
-        assert!(!bb.is_empty());
+        assert!(!Bitboard::from_bits(1).is_empty());
     }
 
     #[test]
-    fn is_empty_false_for_all() {
-        assert!(!Bitboard::ALL.is_empty());
+    fn is_not_empty_false_for_empty() {
+        assert!(!Bitboard::EMPTY.is_not_empty());
+    }
+
+    #[test]
+    fn is_not_empty_true_for_non_empty() {
+        assert!(Bitboard::from_bits(1).is_not_empty());
+    }
+
+    #[test]
+    fn union_combines_disjoint_masks() {
+        let a = Bitboard::from_bits(0b0011);
+        let b = Bitboard::from_bits(0b1100);
+        assert_eq!(a.union(b).bits(), 0b1111);
+    }
+
+    #[test]
+    fn union_is_idempotent_for_overlapping_bits() {
+        let a = Bitboard::from_bits(0b0110);
+        let b = Bitboard::from_bits(0b0011);
+        assert_eq!(a.union(b).bits(), 0b0111);
+    }
+
+    #[test]
+    fn intersect_keeps_common_bits() {
+        let a = Bitboard::from_bits(0b0110);
+        let b = Bitboard::from_bits(0b0011);
+        assert_eq!(a.intersect(b).bits(), 0b0010);
+    }
+
+    #[test]
+    fn intersect_returns_empty_for_disjoint_masks() {
+        let a = Bitboard::from_bits(0b0011);
+        let b = Bitboard::from_bits(0b1100);
+        assert_eq!(a.intersect(b), Bitboard::EMPTY);
+    }
+
+    #[test]
+    fn difference_removes_overlapping_bits() {
+        let a = Bitboard::from_bits(0b0110);
+        let b = Bitboard::from_bits(0b0011);
+        assert_eq!(a.difference(b).bits(), 0b0100);
+    }
+
+    #[test]
+    fn difference_is_noop_for_disjoint_masks() {
+        let a = Bitboard::from_bits(0b0011);
+        let b = Bitboard::from_bits(0b1100);
+        assert_eq!(a.difference(b), a);
+    }
+
+    #[test]
+    fn xor_toggles_differing_bits() {
+        let a = Bitboard::from_bits(0b0110);
+        let b = Bitboard::from_bits(0b0011);
+        assert_eq!(a.xor(b).bits(), 0b0101);
+    }
+
+    #[test]
+    fn xor_clears_identical_bits() {
+        let a = Bitboard::from_bits(0b0110);
+        assert_eq!(a.xor(a), Bitboard::EMPTY);
+    }
+
+    #[test]
+    fn complement_inverts_empty_to_all() {
+        assert_eq!(Bitboard::EMPTY.complement(), Bitboard::ALL);
+    }
+
+    #[test]
+    fn complement_inverts_all_to_empty() {
+        assert_eq!(Bitboard::ALL.complement(), Bitboard::EMPTY);
     }
 
     #[test]
