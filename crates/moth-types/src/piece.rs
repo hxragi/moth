@@ -23,7 +23,7 @@ impl Piece {
 #[cfg(test)]
 mod tests {
     use core::{
-        fmt::{self, Write},
+        fmt::Write,
         hash::{Hash, Hasher},
     };
 
@@ -47,7 +47,7 @@ mod tests {
     }
 
     impl Write for SliceWriter<'_> {
-        fn write_str(&mut self, s: &str) -> fmt::Result {
+        fn write_str(&mut self, s: &str) -> core::fmt::Result {
             let bytes = s.as_bytes();
             let available = self.buf.len().saturating_sub(self.pos);
             let to_copy = bytes.len().min(available);
@@ -57,9 +57,9 @@ mod tests {
         }
     }
 
-    fn format_debug(piece: Piece, buf: &mut [u8]) -> &str {
+    fn debug_to_slice<'a>(value: Piece, buf: &'a mut [u8]) -> &'a str {
         let mut writer = SliceWriter { buf, pos: 0 };
-        let _ = write!(writer, "{piece:?}");
+        let _ = write!(writer, "{value:?}");
         let len = writer.pos;
         core::str::from_utf8(&writer.buf[..len]).unwrap_or("")
     }
@@ -126,9 +126,8 @@ mod tests {
 
     #[test]
     fn debug_formats_piece() {
-        let piece = Piece::new(Color::White, PieceType::King);
         let mut buf = [0u8; 64];
-        let formatted = format_debug(piece, &mut buf);
+        let formatted = debug_to_slice(Piece::new(Color::White, PieceType::King), &mut buf);
         assert!(formatted.contains("White"));
         assert!(formatted.contains("King"));
     }
