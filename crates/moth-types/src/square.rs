@@ -17,11 +17,9 @@ impl Square {
 #[cfg(test)]
 mod tests {
     use core::hash::{Hash, Hasher};
+    use moth_test_utils::{fmt_utils::debug_to_slice, hash_utils::RecordingHasher};
 
-    use crate::{
-        square::Square,
-        test_utils::{RecordingHasher, debug_to_slice},
-    };
+    use crate::square::Square;
 
     #[test]
     fn new_accepts_lower_bound() {

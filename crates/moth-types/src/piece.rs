@@ -23,13 +23,9 @@ impl Piece {
 #[cfg(test)]
 mod tests {
     use core::hash::{Hash, Hasher};
+    use moth_test_utils::{fmt_utils::debug_to_slice, hash_utils::RecordingHasher};
 
-    use crate::{
-        color::Color,
-        piece::Piece,
-        piece_type::PieceType,
-        test_utils::{RecordingHasher, debug_to_slice},
-    };
+    use crate::{color::Color, piece::Piece, piece_type::PieceType};
 
     #[test]
     fn new_stores_color_and_piece_type() {
