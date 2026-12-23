@@ -1,0 +1,26 @@
+name: Bug report
+description: Report a crash, illegal move, or incorrect behavior
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction
+      description: FEN, command, or seed to reproduce the issue.
+    validations:
+      required: true
+
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: "OS, CPU/GPU, commit hash"
+    validations:
+      required: true
