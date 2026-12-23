@@ -1,6 +1,5 @@
 ## What
 
-<!-- Short description of the change. -->
 
 ## Verification
 
@@ -10,4 +9,3 @@
 
 ## Benchmarks / SPRT
 
-<!-- For functional or performance changes, paste before/after numbers or SPRT output. Remove if N/A. -->
