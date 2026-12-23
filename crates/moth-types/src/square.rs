@@ -17,7 +17,7 @@ impl Square {
 #[cfg(test)]
 mod tests {
     use core::{
-        fmt::{self, Write},
+        fmt::Write,
         hash::{Hash, Hasher},
     };
 
@@ -25,23 +25,23 @@ mod tests {
 
     struct RecordingHasher(u64);
 
-    struct SliceWriter<'a> {
-        buf: &'a mut [u8],
-        pos: usize,
-    }
-
     impl Hasher for RecordingHasher {
         fn finish(&self) -> u64 {
             self.0
         }
 
         fn write(&mut self, bytes: &[u8]) {
-            self.0 = bytes.first().copied().unwrap_or(0) as u64;
+            self.0 = (self.0 << 8) | (bytes.first().copied().unwrap_or(0) as u64);
         }
     }
 
+    struct SliceWriter<'a> {
+        buf: &'a mut [u8],
+        pos: usize,
+    }
+
     impl Write for SliceWriter<'_> {
-        fn write_str(&mut self, s: &str) -> fmt::Result {
+        fn write_str(&mut self, s: &str) -> core::fmt::Result {
             let bytes = s.as_bytes();
             let available = self.buf.len().saturating_sub(self.pos);
             let to_copy = bytes.len().min(available);
@@ -51,11 +51,11 @@ mod tests {
         }
     }
 
-    fn format_debug(square: Square, buf: &mut [u8]) -> &str {
+    fn debug_to_slice<'a>(value: Square, buf: &'a mut [u8]) -> &'a str {
         let mut writer = SliceWriter { buf, pos: 0 };
-        let _ = write!(writer, "{square:?}");
+        let _ = write!(writer, "{value:?}");
         let len = writer.pos;
-        str::from_utf8(&writer.buf[..len]).unwrap_or("")
+        core::str::from_utf8(&writer.buf[..len]).unwrap_or("")
     }
 
     #[test]
@@ -85,17 +85,18 @@ mod tests {
     }
 
     #[test]
-    fn copy_preserve_square() {
-        let original = Square::new(12).unwrap();
-        let cloned = original.clone();
-        assert_eq!(cloned, original);
-    }
-
-    #[test]
-    fn clone_preseve_square() {
+    fn copy_preserves_square() {
         let original = Square::new(12).unwrap();
         let copied = original;
         assert_eq!(copied, original);
+    }
+
+    #[test]
+    fn clone_preserves_square() {
+        let original = Square::new(12).unwrap();
+        #[allow(clippy::clone_on_copy)]
+        let cloned = original.clone();
+        assert_eq!(cloned, original);
     }
 
     #[test]
@@ -107,10 +108,10 @@ mod tests {
     }
 
     #[test]
-    fn debug_formats_without_panic() {
+    fn debug_formats_square() {
         let square = Square::new(0).unwrap();
         let mut buf = [0u8; 32];
-        let formatted = format_debug(square, &mut buf);
+        let formatted = debug_to_slice(square, &mut buf);
         assert!(!formatted.is_empty());
     }
 }
