@@ -11,47 +11,12 @@ pub enum PieceType {
 
 #[cfg(test)]
 mod tests {
-    use core::{
-        fmt::Write,
-        hash::{Hash, Hasher},
+    use core::hash::{Hash, Hasher};
+
+    use crate::{
+        piece_type::PieceType,
+        test_utils::{RecordingHasher, debug_to_slice},
     };
-
-    use crate::piece_type::PieceType;
-
-    struct RecordingHasher(u64);
-
-    impl Hasher for RecordingHasher {
-        fn finish(&self) -> u64 {
-            self.0
-        }
-
-        fn write(&mut self, bytes: &[u8]) {
-            self.0 = (self.0 << 8) | (bytes.first().copied().unwrap_or(0) as u64);
-        }
-    }
-
-    struct SliceWriter<'a> {
-        buf: &'a mut [u8],
-        pos: usize,
-    }
-
-    impl Write for SliceWriter<'_> {
-        fn write_str(&mut self, s: &str) -> core::fmt::Result {
-            let bytes = s.as_bytes();
-            let available = self.buf.len().saturating_sub(self.pos);
-            let to_copy = bytes.len().min(available);
-            self.buf[self.pos..self.pos + to_copy].copy_from_slice(&bytes[..to_copy]);
-            self.pos += to_copy;
-            Ok(())
-        }
-    }
-
-    fn debug_to_slice<'a>(value: PieceType, buf: &'a mut [u8]) -> &'a str {
-        let mut writer = SliceWriter { buf, pos: 0 };
-        let _ = write!(writer, "{value:?}");
-        let len = writer.pos;
-        core::str::from_utf8(&writer.buf[..len]).unwrap_or("")
-    }
 
     fn hash_piece(piece: PieceType) -> u64 {
         let mut hasher = RecordingHasher(0);
@@ -104,6 +69,7 @@ mod tests {
     #[test]
     fn clone_preserves_piece_type() {
         let original = PieceType::Rook;
+        #[allow(clippy::clone_on_copy)]
         let cloned = original.clone();
         assert_eq!(cloned, PieceType::Rook);
     }
@@ -163,13 +129,13 @@ mod tests {
     }
 
     #[test]
-    fn repr_size_is_one_byte() {
-        assert_eq!(size_of::<PieceType>(), 1);
-    }
-
-    #[test]
-    fn repr_align_is_one_byte() {
-        assert_eq!(align_of::<PieceType>(), 1);
+    fn repr_discriminants_match_u8() {
+        assert_eq!(PieceType::Pawn as u8, 0);
+        assert_eq!(PieceType::Knight as u8, 1);
+        assert_eq!(PieceType::Bishop as u8, 2);
+        assert_eq!(PieceType::Rook as u8, 3);
+        assert_eq!(PieceType::Queen as u8, 4);
+        assert_eq!(PieceType::King as u8, 5);
     }
 
     #[test]
@@ -200,5 +166,15 @@ mod tests {
     #[test]
     fn discriminant_king_is_five() {
         assert_eq!(PieceType::King as u8, 5);
+    }
+
+    #[test]
+    fn repr_size_is_one_byte() {
+        assert_eq!(core::mem::size_of::<PieceType>(), 1);
+    }
+
+    #[test]
+    fn repr_align_is_one_byte() {
+        assert_eq!(core::mem::align_of::<PieceType>(), 1);
     }
 }
