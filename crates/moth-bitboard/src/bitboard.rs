@@ -1,3 +1,7 @@
+use core::num::NonZeroU64;
+
+use crate::bit_iter::BitIter;
+
 // TODO: refactor this type for remove other checks
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Bitboard(u64);
@@ -87,7 +91,7 @@ impl Bitboard {
 
     // TODO: make this normal
     pub const fn lsb_index(self) -> Option<u8> {
-        match core::num::NonZeroU64::new(self.0) {
+        match NonZeroU64::new(self.0) {
             Some(nz) =>
             {
                 #[allow(clippy::cast_possible_truncation)]
@@ -95,6 +99,27 @@ impl Bitboard {
             }
             None => None,
         }
+    }
+
+    // TODO: and this normal
+    pub const fn msb_index(self) -> Option<u8> {
+        match NonZeroU64::new(self.0) {
+            Some(nz) =>
+            {
+                #[allow(clippy::cast_possible_truncation)]
+                Some(nz.ilog2() as u8)
+            }
+            None => None,
+        }
+    }
+
+    #[must_use]
+    pub const fn without_lsb(self) -> Self {
+        Self(self.0 & self.0.wrapping_sub(1))
+    }
+
+    pub const fn iter(self) -> BitIter {
+        BitIter::new(self)
     }
 }
 
@@ -292,6 +317,45 @@ mod tests {
     #[test]
     fn lsb_index_accepts_upper_bound() {
         assert_eq!(Bitboard::from_bits(1_u64 << 63).lsb_index(), Some(63));
+    }
+
+    #[test]
+    fn msb_index_none_for_empty() {
+        assert_eq!(Bitboard::EMPTY.msb_index(), None);
+    }
+
+    #[test]
+    fn msb_index_returns_lower_bound() {
+        assert_eq!(Bitboard::from_bits(1).msb_index(), Some(0));
+    }
+
+    #[test]
+    fn msb_index_returns_highest_set_bit() {
+        assert_eq!(Bitboard::from_bits(0b1010_0000).msb_index(), Some(7));
+    }
+
+    #[test]
+    fn msb_index_accepts_upper_bound() {
+        assert_eq!(Bitboard::from_bits(1_u64 << 63).msb_index(), Some(63));
+    }
+
+    #[test]
+    fn without_lsb_empty_stays_empty() {
+        assert_eq!(Bitboard::EMPTY.without_lsb(), Bitboard::EMPTY);
+    }
+
+    #[test]
+    fn without_lsb_clears_lowest_set_bit() {
+        assert_eq!(
+            Bitboard::from_bits(0b1010_0100).without_lsb().bits(),
+            0b1010_0000
+        );
+    }
+
+    #[test]
+    fn iter_starts_with_empty_bitboard() {
+        let mut iter = Bitboard::EMPTY.iter();
+        assert_eq!(iter.next(), None);
     }
 
     #[test]
