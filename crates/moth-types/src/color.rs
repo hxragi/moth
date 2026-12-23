@@ -100,4 +100,10 @@ mod tests {
         let mut buf = [0u8; 32];
         assert_eq!(debug_to_slice(Color::Black, &mut buf), "Black");
     }
+
+    #[test]
+    fn repr_discriminats_match_u8() {
+        assert_eq!(Color::White as u8, 0);
+        assert_eq!(Color::Black as u8, 1);
+    }
 }
