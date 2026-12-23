@@ -8,11 +8,9 @@ pub enum Color {
 #[cfg(test)]
 mod tests {
     use core::hash::{Hash, Hasher};
+    use moth_test_utils::{fmt_utils::debug_to_slice, hash_utils::RecordingHasher};
 
-    use crate::{
-        color::Color,
-        test_utils::{RecordingHasher, debug_to_slice},
-    };
+    use crate::color::Color;
 
     #[test]
     fn eq_white_is_reflexive() {
