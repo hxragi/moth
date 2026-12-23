@@ -3,6 +3,10 @@
 version = 4
 
 [[package]]
+name = "moth-bitboard"
+version = "0.1.0"
+
+[[package]]
 name = "moth-ids"
 version = "0.1.0"
 dependencies = [
