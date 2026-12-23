@@ -1,9 +1,14 @@
+// TODO: refactor this type for remove other checks
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Bitboard(u64);
 
 impl Bitboard {
     pub const EMPTY: Self = Self(0);
     pub const ALL: Self = Self(u64::MAX);
+
+    const fn bit(index: u8) -> Option<u64> {
+        1_u64.checked_shl(index as u32)
+    }
 
     pub const fn from_bits(bits: u64) -> Self {
         Self(bits)
@@ -44,6 +49,52 @@ impl Bitboard {
     #[must_use]
     pub const fn complement(self) -> Self {
         Self(!self.0)
+    }
+
+    pub const fn from_index(index: u8) -> Option<Self> {
+        match Self::bit(index) {
+            Some(mask) => Some(Self(mask)),
+            None => None,
+        }
+    }
+
+    pub const fn contains_index(self, index: u8) -> bool {
+        match Self::bit(index) {
+            Some(mask) => (self.0 & mask) != 0,
+            None => false,
+        }
+    }
+
+    #[must_use]
+    pub const fn with_index(self, index: u8) -> Self {
+        match Self::bit(index) {
+            Some(mask) => Self(self.0 | mask),
+            None => self,
+        }
+    }
+
+    #[must_use]
+    pub const fn without_index(self, index: u8) -> Self {
+        match Self::bit(index) {
+            Some(mask) => Self(self.0 & !mask),
+            None => self,
+        }
+    }
+
+    pub const fn count(self) -> u32 {
+        self.0.count_ones()
+    }
+
+    // TODO: make this normal
+    pub const fn lsb_index(self) -> Option<u8> {
+        match core::num::NonZeroU64::new(self.0) {
+            Some(nz) =>
+            {
+                #[allow(clippy::cast_possible_truncation)]
+                Some(nz.trailing_zeros() as u8)
+            }
+            None => None,
+        }
     }
 }
 
@@ -157,6 +208,90 @@ mod tests {
     #[test]
     fn complement_inverts_all_to_empty() {
         assert_eq!(Bitboard::ALL.complement(), Bitboard::EMPTY);
+    }
+
+    #[test]
+    fn from_index_accepts_lower_bound() {
+        assert_eq!(Bitboard::from_index(0), Some(Bitboard::from_bits(1)));
+    }
+
+    #[test]
+    fn from_index_accepts_upper_bound() {
+        assert_eq!(
+            Bitboard::from_index(63),
+            Some(Bitboard::from_bits(1_u64 << 63))
+        );
+    }
+
+    #[test]
+    fn from_index_rejects_out_of_bounds() {
+        assert_eq!(Bitboard::from_index(64), None);
+    }
+
+    #[test]
+    fn contains_index_true_for_set_bit() {
+        let bb = Bitboard::from_bits(1_u64 << 12);
+        assert!(bb.contains_index(12));
+    }
+
+    #[test]
+    fn contains_index_false_for_unset_bit() {
+        let bb = Bitboard::from_bits(1_u64 << 12);
+        assert!(!bb.contains_index(13));
+    }
+
+    #[test]
+    fn contains_index_false_for_out_of_bounds() {
+        assert!(!Bitboard::ALL.contains_index(64));
+    }
+
+    #[test]
+    fn with_index_sets_bit() {
+        let bb = Bitboard::EMPTY.with_index(63);
+        assert_eq!(bb.bits(), 1_u64 << 63);
+    }
+
+    #[test]
+    fn with_index_is_noop_for_out_of_bounds() {
+        let bb = Bitboard::from_bits(7);
+        assert_eq!(bb.with_index(64), bb);
+    }
+
+    #[test]
+    fn without_index_clears_bit() {
+        let bb = Bitboard::from_bits(0b1010).without_index(1);
+        assert_eq!(bb.bits(), 0b1000);
+    }
+
+    #[test]
+    fn without_index_is_noop_for_out_of_bounds() {
+        let bb = Bitboard::from_bits(7);
+        assert_eq!(bb.without_index(u8::MAX), bb);
+    }
+
+    #[test]
+    fn count_zero_for_empty() {
+        assert_eq!(Bitboard::EMPTY.count(), 0);
+    }
+
+    #[test]
+    fn count_matches_set_bits() {
+        assert_eq!(Bitboard::from_bits(0b1011_0010).count(), 4);
+    }
+
+    #[test]
+    fn lsb_index_none_for_empty() {
+        assert_eq!(Bitboard::EMPTY.lsb_index(), None);
+    }
+
+    #[test]
+    fn lsb_index_returns_lowest_set_bit() {
+        assert_eq!(Bitboard::from_bits(0b1010_0000).lsb_index(), Some(5));
+    }
+
+    #[test]
+    fn lsb_index_accepts_upper_bound() {
+        assert_eq!(Bitboard::from_bits(1_u64 << 63).lsb_index(), Some(63));
     }
 
     #[test]
