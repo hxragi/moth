@@ -40,11 +40,9 @@ impl From<u32> for NodeId {
 #[cfg(test)]
 mod test {
     use core::hash::{Hash, Hasher};
+    use moth_test_utils::{fmt_utils::debug_to_slice, hash_utils::RecordingHasher};
 
-    use crate::{
-        node_id::NodeId,
-        test_utils::{RecordingHasher, debug_to_slice},
-    };
+    use crate::node_id::NodeId;
 
     #[test]
     fn none_raw_is_zero() {

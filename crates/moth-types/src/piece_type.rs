@@ -12,11 +12,9 @@ pub enum PieceType {
 #[cfg(test)]
 mod tests {
     use core::hash::{Hash, Hasher};
+    use moth_test_utils::{fmt_utils::debug_to_slice, hash_utils::RecordingHasher};
 
-    use crate::{
-        piece_type::PieceType,
-        test_utils::{RecordingHasher, debug_to_slice},
-    };
+    use crate::piece_type::PieceType;
 
     fn hash_piece(piece: PieceType) -> u64 {
         let mut hasher = RecordingHasher(0);

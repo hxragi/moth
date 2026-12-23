@@ -40,11 +40,9 @@ impl From<u32> for EdgeId {
 #[cfg(test)]
 mod test {
     use core::hash::{Hash, Hasher};
+    use moth_test_utils::{fmt_utils::debug_to_slice, hash_utils::RecordingHasher};
 
-    use crate::{
-        edge_id::EdgeId,
-        test_utils::{RecordingHasher, debug_to_slice},
-    };
+    use crate::edge_id::EdgeId;
 
     #[test]
     fn none_raw_is_zero() {
