@@ -7,3 +7,6 @@ license.workspace = true
 
 [lints]
 workspace = true
+
+[dev-dependencies]
+moth-test-utils = { path = "../moth-test-utils" }
