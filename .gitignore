@@ -12,3 +12,5 @@ rustc-ice-*.txt
 .direnv
 
 /target
+
+.idea/
