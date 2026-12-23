@@ -25,6 +25,11 @@ mod tests {
 
     struct RecordingHasher(u64);
 
+    struct SliceWriter<'a> {
+        buf: &'a mut [u8],
+        pos: usize,
+    }
+
     impl Hasher for RecordingHasher {
         fn finish(&self) -> u64 {
             self.0
@@ -33,6 +38,24 @@ mod tests {
         fn write(&mut self, bytes: &[u8]) {
             self.0 = bytes.first().copied().unwrap_or(0) as u64;
         }
+    }
+
+    impl Write for SliceWriter<'_> {
+        fn write_str(&mut self, s: &str) -> fmt::Result {
+            let bytes = s.as_bytes();
+            let available = self.buf.len().saturating_sub(self.pos);
+            let to_copy = bytes.len().min(available);
+            self.buf[self.pos..self.pos + to_copy].copy_from_slice(&bytes[..to_copy]);
+            self.pos += to_copy;
+            Ok(())
+        }
+    }
+
+    fn format_debug(square: Square, buf: &mut [u8]) -> &str {
+        let mut writer = SliceWriter { buf, pos: 0 };
+        let _ = write!(writer, "{square:?}");
+        let len = writer.pos;
+        str::from_utf8(&writer.buf[..len]).unwrap_or("")
     }
 
     #[test]
@@ -89,28 +112,5 @@ mod tests {
         let mut buf = [0u8; 32];
         let formatted = format_debug(square, &mut buf);
         assert!(!formatted.is_empty());
-    }
-
-    fn format_debug(square: Square, buf: &mut [u8]) -> &str {
-        struct SliceWriter<'a> {
-            buf: &'a mut [u8],
-            pos: usize,
-        }
-
-        impl Write for SliceWriter<'_> {
-            fn write_str(&mut self, s: &str) -> fmt::Result {
-                let bytes = s.as_bytes();
-                let available = self.buf.len().saturating_sub(self.pos);
-                let to_copy = bytes.len().min(available);
-                self.buf[self.pos..self.pos + to_copy].copy_from_slice(&bytes[..to_copy]);
-                self.pos += to_copy;
-                Ok(())
-            }
-        }
-
-        let mut writer = SliceWriter { buf, pos: 0 };
-        let _ = write!(writer, "{square:?}");
-        let len = writer.pos;
-        str::from_utf8(&writer.buf[..len]).unwrap_or("")
     }
 }
