@@ -24,3 +24,15 @@ impl EdgeId {
         self.0 == Self::NONE.0
     }
 }
+
+impl From<EdgeId> for u32 {
+    fn from(id: EdgeId) -> Self {
+        id.raw()
+    }
+}
+
+impl From<u32> for EdgeId {
+    fn from(raw: u32) -> Self {
+        Self::from_raw(raw)
+    }
+}

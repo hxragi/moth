@@ -24,3 +24,15 @@ impl NodeId {
         self.0 == Self::NONE.0
     }
 }
+
+impl From<NodeId> for u32 {
+    fn from(id: NodeId) -> Self {
+        id.raw()
+    }
+}
+
+impl From<u32> for NodeId {
+    fn from(raw: u32) -> Self {
+        Self::from_raw(raw)
+    }
+}
