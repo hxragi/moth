@@ -1,0 +1,35 @@
+name: Idea / Proposal
+description: Propose a search/eval idea, optimization, or architectural change
+labels: ["proposal"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Opportunity
+      description: What bottleneck, weakness, or missing capability does this address?
+    validations:
+      required: true
+
+  - type: textarea
+    id: approach
+    attributes:
+      label: Proposed Approach
+      description: Concrete technical idea, data structures, or links to papers/prior art.
+    validations:
+      required: true
+
+  - type: textarea
+    id: tradeoffs
+    attributes:
+      label: Trade-offs & Invariants
+      description: Impact on hot-path latency, memory budget, determinism, or lock-free guarantees.
+    validations:
+      required: false
+
+  - type: textarea
+    id: validation
+    attributes:
+      label: How to Validate
+      description: What benchmark, SPRT condition, or metric would prove this works?
+    validations:
+      required: false

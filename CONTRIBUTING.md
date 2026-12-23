@@ -2,6 +2,8 @@
 
 Thanks for checking out `moth`. The project is still in early development, so please open an issue or discussion before working on large changes.
 
+For small ideas, open a Proposal issue. For major architectural or protocol changes, submit an RFC using `docs/rfcs/0000-template.md` before writing code.
+
 ## Before Opening a PR
 
 Run formatting, lints, and tests locally:
