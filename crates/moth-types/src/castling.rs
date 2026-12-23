@@ -43,47 +43,12 @@ impl CastlingRights {
 
 #[cfg(test)]
 mod tests {
-    use core::{
-        fmt::Write,
-        hash::{Hash, Hasher},
+    use core::hash::{Hash, Hasher};
+
+    use crate::{
+        castling::CastlingRights,
+        test_utils::{RecordingHasher, debug_to_slice},
     };
-
-    use crate::castling::CastlingRights;
-
-    struct RecordingHasher(u64);
-
-    impl Hasher for RecordingHasher {
-        fn finish(&self) -> u64 {
-            self.0
-        }
-
-        fn write(&mut self, bytes: &[u8]) {
-            self.0 = (self.0 << 8) | u64::from(bytes.first().copied().unwrap_or(0));
-        }
-    }
-
-    struct SliceWriter<'a> {
-        buf: &'a mut [u8],
-        pos: usize,
-    }
-
-    impl Write for SliceWriter<'_> {
-        fn write_str(&mut self, s: &str) -> core::fmt::Result {
-            let bytes = s.as_bytes();
-            let available = self.buf.len().saturating_sub(self.pos);
-            let to_copy = bytes.len().min(available);
-            self.buf[self.pos..self.pos + to_copy].copy_from_slice(&bytes[..to_copy]);
-            self.pos += to_copy;
-            Ok(())
-        }
-    }
-
-    fn debug_to_slice(value: CastlingRights, buf: &mut [u8]) -> &str {
-        let mut writer = SliceWriter { buf, pos: 0 };
-        let _ = write!(writer, "{value:?}");
-        let len = writer.pos;
-        core::str::from_utf8(&writer.buf[..len]).unwrap_or("")
-    }
 
     #[test]
     fn bits_returns_raw_mask() {
@@ -170,6 +135,7 @@ mod tests {
     #[test]
     fn clone_preserves_castling_rights() {
         let original = CastlingRights::BLACK_KING;
+        #[allow(clippy::clone_on_copy)]
         let cloned = original.clone();
         assert_eq!(cloned, original);
     }
@@ -216,6 +182,6 @@ mod tests {
     fn debug_formats_castling_rights() {
         let mut buf = [0u8; 64];
         let formatted = debug_to_slice(CastlingRights::WHITE_KING, &mut buf);
-        assert!(!formatted.is_empty());
+        assert_ne!(formatted, "");
     }
 }
