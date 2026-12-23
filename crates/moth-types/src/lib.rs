@@ -1,2 +1,6 @@
 #![no_std]
+
+//! Core chess primitive types for the `moth` engine
+
 pub mod color;
+pub mod piece_type;
