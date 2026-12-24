@@ -1,11 +1,10 @@
-version = 2
-
 [advisories]
 yanked = "warn"
 unmaintained = "workspace"
 unsound = "all"
 
 [licenses]
+unused-allowed-license = "allow"
 allow = [
     "MIT",
     "Apache-2.0",
@@ -21,6 +20,7 @@ allow = [
 [bans]
 multiple-versions = "warn"
 wildcards = "deny"
+allow-wildcard-paths = true
 
 [sources]
 unknown-registry = "deny"
