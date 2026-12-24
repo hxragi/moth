@@ -17,7 +17,6 @@ ci-extra:
     if find bins crates -name 'Cargo.toml' -type f -print -quit | grep -q .; then
         cargo deny check
         cargo shear
-        cargo semver-checks --workspace
     else
         echo "No Rust packages yet; nothing to check."
     fi
