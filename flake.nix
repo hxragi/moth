@@ -22,6 +22,9 @@
               extensions = [ "rust-src" "rust-analyzer" "rustfmt" "clippy" ];
             })
             pkgs.just
+            pkgs.cargo-nextest
+            pkgs.cargo-deny
+            pkgs.cargo-shear
           ];
         };
       });
