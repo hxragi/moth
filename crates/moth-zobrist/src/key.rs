@@ -1,3 +1,7 @@
+use moth_types::{castling::CastlingRights, piece::Piece, square::Square};
+
+use crate::tables::{castling_key, en_passant_key, piece_key, side_key};
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct ZobristKey(u64);
 
@@ -19,6 +23,26 @@ impl ZobristKey {
     #[must_use]
     pub const fn xor(self, other: Self) -> Self {
         Self(self.0 ^ other.0)
+    }
+
+    #[must_use]
+    pub const fn toggle_piece(self, piece: Piece, square: Square) -> Self {
+        Self(self.0 ^ piece_key(piece, square))
+    }
+
+    #[must_use]
+    pub const fn toggle_side(self) -> Self {
+        Self(self.0 ^ side_key())
+    }
+
+    #[must_use]
+    pub const fn toggle_castling(self, rights: CastlingRights) -> Self {
+        Self(self.0 ^ castling_key(rights))
+    }
+
+    #[must_use]
+    pub const fn toggle_en_passant(self, square: Square) -> Self {
+        Self(self.0 ^ en_passant_key(square))
     }
 }
 
