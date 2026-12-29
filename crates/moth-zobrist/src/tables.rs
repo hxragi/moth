@@ -1,3 +1,5 @@
+use moth_types::{square::Square, piece::Piece, castling::CastlingRights};
+
 use crate::prng::SplitMix64;
 
 const PIECE_TYPE_COUNT: usize = 6;
@@ -51,4 +53,36 @@ const fn generate_table(seed: u64) -> Table {
         castling,
         en_passant,
     }
+}
+
+const TABLE: Table = generate_table(ZOBRIST_SEED);
+
+const PIECE_SQUARE: [[u64; SQUARE_COUNT]; PIECE_COUNT] = TABLE.piece_square;
+const SIDE_TO_MOVE: u64 = TABLE.side_to_move;
+const CASTLING: [u64; CASTLING_STATES] = TABLE.castling;
+const EN_PASSANT: [u64; FILE_COUNT] = TABLE.en_passant;
+
+#[inline]
+pub const fn piece_index(piece: Piece) -> usize {
+    (piece.color() as usize) * PIECE_TYPE_COUNT + (piece.piece_type() as usize)
+}
+
+#[inline]
+pub const fn piece_key(piece: Piece, square: Square) -> u64 {
+    PIECE_SQUARE[piece_index(piece)][square.index() as usize]
+}
+
+#[inline]
+pub const fn side_key() -> u64 {
+    SIDE_TO_MOVE
+}
+
+#[inline]
+pub const fn castling_key(rights: CastlingRights) -> u64 {
+    CASTLING[rights.bits() as usize]
+}
+
+#[inline]
+pub const fn en_passant_key(square: Square) -> u64 {
+    EN_PASSANT[(square.index() % 8) as usize]
 }
