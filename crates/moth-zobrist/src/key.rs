@@ -62,8 +62,14 @@ impl From<u64> for ZobristKey {
 mod tests {
     use core::hash::{Hash, Hasher};
     use moth_test_utils::{fmt_utils::debug_to_slice, hash_utils::RecordingHasher};
+    use moth_types::{
+        castling::CastlingRights, color::Color, piece::Piece, piece_type::PieceType, square::Square,
+    };
 
-    use crate::key::ZobristKey;
+    use crate::{
+        key::ZobristKey,
+        tables::{castling_key, en_passant_key, piece_key, side_key},
+    };
 
     #[test]
     fn none_raw_is_empty() {
@@ -163,5 +169,164 @@ mod tests {
     fn debug_formats_key() {
         let mut buf = [0u8; 64];
         assert_ne!(debug_to_slice(ZobristKey::from_raw(1), &mut buf), "");
+    }
+
+    fn square(index: u8) -> Square {
+        #[allow(clippy::unwrap_used)]
+        Square::new(index).unwrap()
+    }
+
+    #[test]
+    fn toggle_piece_from_empty_matches_piece_key() {
+        let piece = Piece::new(Color::Black, PieceType::King);
+        let square = square(42);
+        assert_eq!(
+            ZobristKey::EMPTY.toggle_piece(piece, square).raw(),
+            piece_key(piece, square)
+        );
+    }
+
+    #[test]
+    fn toggle_piece_is_self_inverse() {
+        let base = ZobristKey::from_raw(u64::from_be_bytes(*b"ZOBRTEST"));
+        let piece = Piece::new(Color::Black, PieceType::King);
+        let square = square(42);
+        assert_eq!(
+            base.toggle_piece(piece, square).toggle_piece(piece, square),
+            base
+        );
+    }
+
+    #[test]
+    fn toggle_piece_distinguishes_piece_and_square() {
+        let white_king = Piece::new(Color::White, PieceType::King);
+        let black_king = Piece::new(Color::Black, PieceType::King);
+        let black_knight = Piece::new(Color::Black, PieceType::Knight);
+        let square42 = square(42);
+        let square52 = square(52);
+
+        assert_eq!(
+            ZobristKey::EMPTY.toggle_piece(white_king, square42),
+            ZobristKey::EMPTY.toggle_piece(white_king, square42)
+        );
+        assert_ne!(
+            ZobristKey::EMPTY.toggle_piece(white_king, square42),
+            ZobristKey::EMPTY.toggle_piece(white_king, square52)
+        );
+        assert_ne!(
+            ZobristKey::EMPTY.toggle_piece(white_king, square42),
+            ZobristKey::EMPTY.toggle_piece(black_king, square42)
+        );
+        assert_ne!(
+            ZobristKey::EMPTY.toggle_piece(black_king, square42),
+            ZobristKey::EMPTY.toggle_piece(black_knight, square42)
+        );
+        assert_ne!(
+            ZobristKey::EMPTY.toggle_piece(white_king, square42),
+            ZobristKey::EMPTY.toggle_piece(black_knight, square42)
+        );
+    }
+
+    #[test]
+    fn toggle_side_from_empty_matches_side_key() {
+        assert_eq!(ZobristKey::EMPTY.toggle_side().raw(), side_key());
+    }
+
+    #[test]
+    fn toggle_side_is_self_inverse() {
+        let base = ZobristKey::from_raw(u64::from_be_bytes(*b"ZOBRTEST"));
+        assert_eq!(base.toggle_side().toggle_side(), base);
+    }
+
+    #[test]
+    fn toggle_castling_empty_is_noop() {
+        let base = ZobristKey::from_raw(u64::from_be_bytes(*b"ZOBRTEST"));
+        assert_eq!(base.toggle_castling(CastlingRights::EMPTY), base);
+    }
+
+    #[test]
+    fn toggle_castling_is_self_inverse() {
+        let base = ZobristKey::from_raw(u64::from_be_bytes(*b"ZOBRTEST"));
+        assert_eq!(
+            base.toggle_castling(CastlingRights::ALL)
+                .toggle_castling(CastlingRights::ALL),
+            base
+        );
+    }
+
+    #[test]
+    fn toggle_castling_from_empty_matches_castling_key() {
+        let piece_type = CastlingRights::ALL;
+        assert_eq!(
+            ZobristKey::EMPTY.toggle_castling(piece_type).raw(),
+            castling_key(piece_type)
+        );
+    }
+
+    #[test]
+    fn toggle_castling_distinguishes_different_rights() {
+        assert_ne!(
+            ZobristKey::EMPTY.toggle_castling(CastlingRights::WHITE_KING),
+            ZobristKey::EMPTY.toggle_castling(CastlingRights::WHITE_QUEEN)
+        );
+    }
+
+    #[test]
+    fn toggle_en_passant_from_empty_matches_en_passant_key() {
+        let square = square(42);
+        assert_eq!(
+            ZobristKey::EMPTY.toggle_en_passant(square).raw(),
+            en_passant_key(square)
+        );
+    }
+
+    #[test]
+    fn toggle_en_passant_is_self_inverse() {
+        let base = ZobristKey::from_raw(u64::from_be_bytes(*b"ZOBRTEST"));
+        let square = square(42);
+        assert_eq!(
+            base.toggle_en_passant(square).toggle_en_passant(square),
+            base
+        );
+    }
+
+    #[test]
+    fn toggle_en_passant_same_file_cancels_out() {
+        let base = ZobristKey::from_raw(0x89AB_CDEF);
+        assert_eq!(
+            base.toggle_en_passant(square(42))
+                .toggle_en_passant(square(50)),
+            base
+        );
+    }
+
+    #[test]
+    fn toggle_en_passant_distinguishes_different_files() {
+        assert_ne!(
+            ZobristKey::EMPTY.toggle_en_passant(square(42)),
+            ZobristKey::EMPTY.toggle_en_passant(square(52))
+        );
+    }
+
+    #[test]
+    fn toggles_are_order_independent() {
+        let white_king = Piece::new(Color::White, PieceType::King);
+        let black_knight = Piece::new(Color::Black, PieceType::Knight);
+
+        let forward = ZobristKey::EMPTY
+            .toggle_piece(white_king, square(42))
+            .toggle_piece(black_knight, square(52))
+            .toggle_castling(CastlingRights::ALL)
+            .toggle_en_passant(square(1))
+            .toggle_side();
+
+        let reverse = ZobristKey::EMPTY
+            .toggle_side()
+            .toggle_en_passant(square(1))
+            .toggle_castling(CastlingRights::ALL)
+            .toggle_piece(black_knight, square(52))
+            .toggle_piece(white_king, square(42));
+
+        assert_eq!(forward, reverse);
     }
 }
