@@ -23,3 +23,40 @@ impl SplitMix64 {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use crate::prng::SplitMix64;
+
+    #[test]
+    fn same_seed_is_deterministic() {
+        let mut a = SplitMix64::new(42);
+        let mut b = SplitMix64::new(42);
+        for _ in 0..16 {
+            assert_eq!(a.next_value(), b.next_value());
+        }
+    }
+
+    #[test]
+    fn different_seeds_produce_different_values() {
+        let mut a = SplitMix64::new(42);
+        let mut b = SplitMix64::new(52);
+        assert_ne!(a.next_value(), b.next_value());
+    }
+
+    #[test]
+    fn consecutive_values_differ() {
+        let mut rng = SplitMix64::new(0);
+        let first = rng.next_value();
+        let second = rng.next_value();
+        assert_ne!(first, second);
+    }
+
+    #[test]
+    fn next_value_non_zero_returns_non_zero() {
+        let mut rng = SplitMix64::new(0);
+        for _ in 0..128 {
+            assert_ne!(rng.next_value_non_zero(), 0);
+        }
+    }
+}
