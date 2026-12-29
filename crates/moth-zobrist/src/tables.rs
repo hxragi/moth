@@ -1,4 +1,4 @@
-use moth_types::{square::Square, piece::Piece, castling::CastlingRights};
+use moth_types::{castling::CastlingRights, piece::Piece, square::Square};
 
 use crate::prng::SplitMix64;
 
