@@ -9,6 +9,7 @@ license.workspace = true
 workspace = true
 
 [dependencies]
+moth-types = {path = "../moth-types"}
 
 [dev-dependencies]
 moth-test-utils = {path = "../moth-test-utils"}
