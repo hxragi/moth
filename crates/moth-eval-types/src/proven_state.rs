@@ -38,7 +38,7 @@ impl ProvenState {
         match self {
             ProvenState::ProvenWin => ProvenState::ProvenLoss,
             ProvenState::ProvenLoss => ProvenState::ProvenWin,
-            _ => self,
+            ProvenState::ProvenDraw | ProvenState::Unknown => self,
         }
     }
 
