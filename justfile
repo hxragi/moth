@@ -11,6 +11,9 @@ check:
         echo "No Rust packages yet; nothing to check."
     fi
 
+cov:
+    cargo llvm-cov --workspace --all-features --summary-only
+
 ci-extra:
     #!/usr/bin/env bash
     set -euo pipefail

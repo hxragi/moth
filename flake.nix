@@ -19,8 +19,9 @@
         default = pkgs.mkShell {
           packages = [
             (pkgs.rust-bin.stable.latest.default.override {
-              extensions = [ "rust-src" "rust-analyzer" "rustfmt" "clippy" ];
+              extensions = [ "rust-src" "rust-analyzer" "rustfmt" "clippy" "llvm-tools-preview" ];
             })
+            pkgs.cargo-llvm-cov
             pkgs.just
           ];
         };
