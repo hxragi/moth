@@ -1,0 +1,9 @@
+name: Check formatting
+description: Verify Rust formatting with rustfmt
+
+runs:
+  using: composite
+  steps:
+    - name: Run rustfmt
+      shell: bash
+      run: cargo fmt --all -- --check

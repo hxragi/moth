@@ -1,0 +1,9 @@
+name: Run clippy
+description: Lint workspace with clippy treating warnings as errors
+
+runs:
+  using: composite
+  steps:
+    - name: Run clippy
+      shell: bash
+      run: cargo clippy --workspace --all-targets --all-features -- -D warnings

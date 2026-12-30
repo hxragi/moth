@@ -1,0 +1,14 @@
+name: Run tests
+description: Run workspace tests using cargo-nextest
+
+runs:
+  using: composite
+  steps:
+    - name: Install nextest
+      uses: taiki-e/install-action@v2
+      with:
+        tool: nextest
+
+    - name: Run nextest
+      shell: bash
+      run: cargo nextest run --workspace --all-features
