@@ -1,4 +1,4 @@
 #![no_std]
 
-pub mod provan_state;
+pub mod proven_state;
 pub mod wdl;

@@ -65,7 +65,7 @@ impl ProvenState {
 
 #[cfg(test)]
 mod tests {
-    use crate::{provan_state::ProvenState, wdl::Wdl};
+    use crate::{proven_state::ProvenState, wdl::Wdl};
 
     #[test]
     fn valid_value_in_from_u8() {

@@ -1,4 +1,4 @@
-use crate::provan_state::ProvenState;
+use crate::proven_state::ProvenState;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Wdl {
@@ -59,7 +59,7 @@ impl Wdl {
 
 #[cfg(test)]
 mod tests {
-    use crate::{provan_state::ProvenState, wdl::Wdl};
+    use crate::{proven_state::ProvenState, wdl::Wdl};
 
     fn wdl(win: u16, draw: u16) -> Wdl {
         Wdl { win, draw }
