@@ -1,6 +1,13 @@
 [workspace]
 resolver = "3"
-members = ["crates/moth-types", "crates/moth-ids", "crates/moth-test-utils", "crates/moth-zobrist", "crates/moth-bitboard"]
+members = [
+    "crates/moth-types",
+    "crates/moth-ids",
+    "crates/moth-test-utils",
+    "crates/moth-zobrist",
+    "crates/moth-bitboard",
+    "crates/moth-eval-types",
+]
 
 [workspace.package]
 version = "0.1.0"
