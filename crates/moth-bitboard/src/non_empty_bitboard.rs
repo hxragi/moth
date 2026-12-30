@@ -70,85 +70,93 @@ mod tests {
     }
 
     #[test]
+    fn from_non_zero_and_non_zero_roundtrip() {
+        let nz = core::num::NonZeroU64::new(0b1100);
+        assert_eq!(
+            nz.map(NonEmptyBitboard::from_non_zero)
+                .map(NonEmptyBitboard::non_zero),
+            nz
+        );
+    }
+
+    #[test]
+    fn as_bitboard_preserves_bits() {
+        assert_eq!(
+            NonEmptyBitboard::new(0b1010_0101).map(NonEmptyBitboard::as_bitboard),
+            Some(Bitboard::from_bits(0b1010_0101))
+        );
+    }
+
+    #[test]
     fn lsb_index_returns_lowest_set_bit() {
-        let Some(bb) = NonEmptyBitboard::new(0b1010_0000) else {
-            panic!("expected non-empty bitboard");
-        };
-        assert_eq!(bb.lsb_index(), 5);
+        assert_eq!(
+            NonEmptyBitboard::new(0b1010_0000).map(NonEmptyBitboard::lsb_index),
+            Some(5)
+        );
     }
 
     #[test]
     fn lsb_index_accepts_upper_bound() {
-        let Some(bb) = NonEmptyBitboard::new(1_u64 << 63) else {
-            panic!("expected non-empty bitboard");
-        };
-        assert_eq!(bb.lsb_index(), 63);
+        assert_eq!(
+            NonEmptyBitboard::new(1_u64 << 63).map(NonEmptyBitboard::lsb_index),
+            Some(63)
+        );
     }
 
     #[test]
     fn msb_index_returns_lower_bound() {
-        let Some(bb) = NonEmptyBitboard::new(1) else {
-            panic!("expected non-empty bitboard");
-        };
-        assert_eq!(bb.msb_index(), 0);
+        assert_eq!(
+            NonEmptyBitboard::new(1).map(NonEmptyBitboard::msb_index),
+            Some(0)
+        );
     }
 
     #[test]
     fn msb_index_returns_highest_set_bit() {
-        let Some(bb) = NonEmptyBitboard::new(0b1010_0000) else {
-            panic!("expected non-empty bitboard");
-        };
-        assert_eq!(bb.msb_index(), 7);
+        assert_eq!(
+            NonEmptyBitboard::new(0b1010_0000).map(NonEmptyBitboard::msb_index),
+            Some(7)
+        );
     }
 
     #[test]
     fn msb_index_accepts_upper_bound() {
-        let Some(bb) = NonEmptyBitboard::new(1_u64 << 63) else {
-            panic!("expected non-empty bitboard");
-        };
-        assert_eq!(bb.msb_index(), 63);
+        assert_eq!(
+            NonEmptyBitboard::new(1_u64 << 63).map(NonEmptyBitboard::msb_index),
+            Some(63)
+        );
     }
 
     #[test]
     fn without_lsb_clears_lowest_set_bit() {
-        let Some(bb) = NonEmptyBitboard::new(0b1010_0100) else {
-            panic!("expected non-empty bitboard");
-        };
-        assert_eq!(bb.without_lsb(), Bitboard::from_bits(0b1010_0000));
+        assert_eq!(
+            NonEmptyBitboard::new(0b1010_0100).map(NonEmptyBitboard::without_lsb),
+            Some(Bitboard::from_bits(0b1010_0000))
+        );
     }
 
     #[test]
     fn without_lsb_single_bit_becomes_empty() {
-        let Some(bb) = NonEmptyBitboard::new(1_u64 << 4) else {
-            panic!("expected non-empty bitboard");
-        };
-        assert_eq!(bb.without_lsb(), Bitboard::EMPTY);
+        assert_eq!(
+            NonEmptyBitboard::new(1_u64 << 4).map(NonEmptyBitboard::without_lsb),
+            Some(Bitboard::EMPTY)
+        );
     }
 
     #[test]
     fn hash_differs_for_different_values() {
-        let Some(a) = NonEmptyBitboard::new(1) else {
-            panic!("expected non-empty bitboard");
-        };
-        let Some(b) = NonEmptyBitboard::new(2) else {
-            panic!("expected non-empty bitboard");
-        };
-
         let mut h1 = RecordingHasher(0);
-        a.hash(&mut h1);
+        NonEmptyBitboard::new(1).hash(&mut h1);
 
         let mut h2 = RecordingHasher(0);
-        b.hash(&mut h2);
+        NonEmptyBitboard::new(2).hash(&mut h2);
 
         assert_ne!(h1.finish(), h2.finish());
     }
 
     #[test]
     fn debug_formats_without_panic() {
-        let Some(bb) = NonEmptyBitboard::new(1) else {
-            panic!("expected non-empty bitboard");
-        };
         let mut buf = [0u8; 64];
-        assert_ne!(debug_to_slice(bb, &mut buf), "");
+        assert_ne!(debug_to_slice(NonEmptyBitboard::new(1), &mut buf), "");
     }
 }
