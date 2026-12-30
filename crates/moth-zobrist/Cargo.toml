@@ -1,0 +1,15 @@
+[package]
+name = "moth-zobrist"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+moth-types = {path = "../moth-types", version = "0.1.0"}
+
+[dev-dependencies]
+moth-test-utils = {path = "../moth-test-utils"}

@@ -19,3 +19,11 @@ version = "0.1.0"
 dependencies = [
  "moth-test-utils",
 ]
+
+[[package]]
+name = "moth-zobrist"
+version = "0.1.0"
+dependencies = [
+ "moth-test-utils",
+ "moth-types",
+]
