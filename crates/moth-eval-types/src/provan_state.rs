@@ -1,0 +1,160 @@
+#[repr(u8)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum ProvenState {
+    Unknown = 0,
+    ProvenWin = 1,
+    ProvenDraw = 2,
+    ProvenLoss = 3,
+}
+
+impl ProvenState {
+    pub const fn from_u8(raw: u8) -> Option<Self> {
+        match raw {
+            0 => Some(ProvenState::Unknown),
+            1 => Some(ProvenState::ProvenWin),
+            2 => Some(ProvenState::ProvenDraw),
+            3 => Some(ProvenState::ProvenLoss),
+            _ => None,
+        }
+    }
+
+    pub const fn to_u8(self) -> u8 {
+        self as u8
+    }
+
+    #[must_use]
+    pub const fn flip(self) -> Self {
+        match self {
+            ProvenState::ProvenWin => ProvenState::ProvenLoss,
+            ProvenState::ProvenLoss => ProvenState::ProvenWin,
+            _ => self,
+        }
+    }
+
+    pub const fn is_unknown(self) -> bool {
+        matches!(self, ProvenState::Unknown)
+    }
+
+    pub const fn is_proven(self) -> bool {
+        !self.is_unknown()
+    }
+
+    pub const fn is_win(self) -> bool {
+        matches!(self, ProvenState::ProvenWin)
+    }
+
+    pub const fn is_loss(self) -> bool {
+        matches!(self, ProvenState::ProvenLoss)
+    }
+
+    pub const fn is_draw(self) -> bool {
+        matches!(self, ProvenState::ProvenDraw)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::provan_state::ProvenState;
+
+    #[test]
+    fn valid_value_in_from_u8() {
+        assert_eq!(ProvenState::from_u8(0), Some(ProvenState::Unknown));
+        assert_eq!(ProvenState::from_u8(1), Some(ProvenState::ProvenWin));
+        assert_eq!(ProvenState::from_u8(2), Some(ProvenState::ProvenDraw));
+        assert_eq!(ProvenState::from_u8(3), Some(ProvenState::ProvenLoss));
+    }
+
+    #[test]
+    fn invalid_value_in_from_u8() {
+        assert_eq!(ProvenState::from_u8(42), None);
+        assert_eq!(ProvenState::from_u8(u8::MAX), None);
+    }
+
+    #[test]
+    fn all_value_in_to_u8() {
+        assert_eq!(ProvenState::to_u8(ProvenState::Unknown), 0);
+        assert_eq!(ProvenState::to_u8(ProvenState::ProvenWin), 1);
+        assert_eq!(ProvenState::to_u8(ProvenState::ProvenDraw), 2);
+        assert_eq!(ProvenState::to_u8(ProvenState::ProvenLoss), 3);
+    }
+
+    #[test]
+    fn all_value_flip() {
+        assert_eq!(
+            ProvenState::flip(ProvenState::Unknown),
+            ProvenState::Unknown
+        );
+        assert_eq!(
+            ProvenState::flip(ProvenState::ProvenDraw),
+            ProvenState::ProvenDraw
+        );
+        assert_eq!(
+            ProvenState::flip(ProvenState::ProvenWin),
+            ProvenState::ProvenLoss
+        );
+        assert_eq!(
+            ProvenState::flip(ProvenState::ProvenLoss),
+            ProvenState::ProvenWin
+        );
+    }
+
+    #[test]
+    fn proven_value_in_is_unknown() {
+        assert!(!ProvenState::is_unknown(ProvenState::ProvenWin));
+        assert!(!ProvenState::is_unknown(ProvenState::ProvenDraw));
+        assert!(!ProvenState::is_unknown(ProvenState::ProvenLoss));
+    }
+
+    #[test]
+    fn unknown_value_in_is_unknown() {
+        assert!(ProvenState::is_unknown(ProvenState::Unknown));
+    }
+
+    #[test]
+    fn proven_value_in_is_proven() {
+        assert!(ProvenState::is_proven(ProvenState::ProvenWin));
+        assert!(ProvenState::is_proven(ProvenState::ProvenDraw));
+        assert!(ProvenState::is_proven(ProvenState::ProvenLoss));
+    }
+
+    #[test]
+    fn unknown_value_in_is_proven() {
+        assert!(!ProvenState::is_proven(ProvenState::Unknown));
+    }
+
+    #[test]
+    fn unwin_value_in_is_win() {
+        assert!(!ProvenState::is_win(ProvenState::Unknown));
+        assert!(!ProvenState::is_win(ProvenState::ProvenDraw));
+        assert!(!ProvenState::is_win(ProvenState::ProvenLoss));
+    }
+
+    #[test]
+    fn win_value_in_is_win() {
+        assert!(ProvenState::is_win(ProvenState::ProvenWin));
+    }
+
+    #[test]
+    fn unloss_value_in_is_loss() {
+        assert!(!ProvenState::is_loss(ProvenState::Unknown));
+        assert!(!ProvenState::is_loss(ProvenState::ProvenDraw));
+        assert!(!ProvenState::is_loss(ProvenState::ProvenWin));
+    }
+
+    #[test]
+    fn loss_value_in_is_loss() {
+        assert!(ProvenState::is_loss(ProvenState::ProvenLoss));
+    }
+
+    #[test]
+    fn undraw_value_in_is_draw() {
+        assert!(!ProvenState::is_draw(ProvenState::Unknown));
+        assert!(!ProvenState::is_draw(ProvenState::ProvenWin));
+        assert!(!ProvenState::is_draw(ProvenState::ProvenLoss));
+    }
+
+    #[test]
+    fn draw_value_in_is_draw() {
+        assert!(ProvenState::is_draw(ProvenState::ProvenDraw));
+    }
+}
