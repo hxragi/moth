@@ -37,7 +37,7 @@ pub struct FrameHeader {
 | `msg_type` | Name | Payload |
 | --- | --- | --- |
 | `0x0001` | `SetPosition` | Packed board state (bitboards + metadata) + move history (`u16[]`) |
-| `0x0002` | `Go` | Budget limits (`max_nodes`, `max_time_ms`, `deterministic`), `alpha` (practicality), `contempt`, `target_human_elo` |
+| `0x0002` | `Go` | `analysis_id`, budget limits (`max_nodes`, `max_time_ms`, `deterministic`), `top_k` (MultiPV limit), optional `root_moves` (`u16[]` filter), `alpha` (practicality), `contempt`, `target_human_elo` |
 | `0x0003` | `Stop` | Empty (triggers immediate graceful halt and `BestMove` emission) |
 | `0x0004` | `Configure` | Arena memory size (MB), CPU threads, GPU batch size, `max_wait_us`, model paths |
 
@@ -47,7 +47,7 @@ pub struct FrameHeader {
 | --- | --- | --- |
 | `0x1001` | `SearchDelta` | Top-$K$ root branches: `(mv, visits, WDL, uncertainty, mlh, trap_score, pv_moves[])` |
 | `0x1002` | `HumanInsight` | Top-3 predicted human replies (`mv`, `human_prob`, `refutation_wdl`, `refutation_pv[]`) |
-| `0x1003` | `BestMove` | Final selected `mv`, ponder `mv`, final `WDL`, `mlh`, and `proven_state` |
+| `0x1003` | `BestMove` | `analysis_id`, final selected `mv`, ponder `mv`, final `WDL`, `mlh`, `proven_state`, `stop_reason` (`budget` \| `stopped` \| `proven` \| `aborted`), actual `nodes` and `elapsed_ms` |
 | `0x1004` | `Telemetry` | Structured pipeline metrics (emitted periodically, e.g., every 100 ms) |
 | `0x10FF` | `Error` | Numeric error code + UTF-8 diagnostic message |
 
@@ -78,3 +78,10 @@ pub struct TelemetryFrame {
 
 * Malformed frames, invalid magic bytes, or illegal positions in `SetPosition` immediately emit an `Error` frame (`0x10FF`) without mutating engine state.
 * The engine never silently ignores invalid commands or corrupt positions.
+
+## 6. Reproducibility & Versioning
+
+To correlate results across builds and model updates, responses should carry (via session metadata or `Telemetry`):
+- Protocol version (`FrameHeader::version`).
+- Search algorithm version / build revision.
+- Active model/weights identifiers (or `none` in CPU-only mode).
