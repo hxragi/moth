@@ -11,6 +11,3 @@ workspace = true
 [dependencies]
 moth-bitboard = { path = "../moth-bitboard", version = "0.1.0" }
 moth-types = { path = "../moth-types", version = "0.1.0" }
-
-[dev-dependencies]
-moth-test-utils = { path = "../moth-test-utils" }
