@@ -1,0 +1,14 @@
+name: Check unused dependencies (cargo-shear)
+description: Detect unused dependencies in Cargo.toml
+
+runs:
+  using: composite
+  steps:
+    - name: Install cargo-shear
+      uses: taiki-e/install-action@v2
+      with:
+        tool: cargo-shear
+
+    - name: Run cargo-shear
+      shell: bash
+      run: cargo shear

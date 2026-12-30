@@ -1,0 +1,11 @@
+name: Build docs
+description: Build workspace rustdoc treating warnings as errors
+
+runs:
+  using: composite
+  steps:
+    - name: Build rustdoc
+      shell: bash
+      env:
+        RUSTDOCFLAGS: -D warnings
+      run: cargo doc --workspace --no-deps --all-features

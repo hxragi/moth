@@ -1,0 +1,14 @@
+name: Check dependencies
+description: Audit dependencies for advisories, licenses, bans, and sources
+
+runs:
+  using: composite
+  steps:
+    - name: Install cargo-deny
+      uses: taiki-e/install-action@v2
+      with:
+        tool: cargo-deny
+
+    - name: Run cargo-deny
+      shell: bash
+      run: cargo deny check
