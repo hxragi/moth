@@ -13,9 +13,9 @@ impl Iterator for BitIter {
     type Item = u8;
 
     fn next(&mut self) -> Option<Self::Item> {
-        let index = self.0.lsb_index()?;
-        self.0 = self.0.without_lsb();
-        Some(index)
+        let non_empty = self.0.non_empty()?;
+        self.0 = non_empty.without_lsb();
+        Some(non_empty.lsb_index())
     }
 }
 

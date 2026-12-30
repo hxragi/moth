@@ -1,8 +1,5 @@
-use core::num::NonZeroU64;
+use crate::{bit_iter::BitIter, non_empty_bitboard::NonEmptyBitboard};
 
-use crate::bit_iter::BitIter;
-
-// TODO: refactor this type for remove other checks
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Bitboard(u64);
 
@@ -89,28 +86,8 @@ impl Bitboard {
         self.0.count_ones()
     }
 
-    // TODO: make this normal
-    pub const fn lsb_index(self) -> Option<u8> {
-        match NonZeroU64::new(self.0) {
-            Some(nz) =>
-            {
-                #[allow(clippy::cast_possible_truncation)]
-                Some(nz.trailing_zeros() as u8)
-            }
-            None => None,
-        }
-    }
-
-    // TODO: and this normal
-    pub const fn msb_index(self) -> Option<u8> {
-        match NonZeroU64::new(self.0) {
-            Some(nz) =>
-            {
-                #[allow(clippy::cast_possible_truncation)]
-                Some(nz.ilog2() as u8)
-            }
-            None => None,
-        }
+    pub const fn non_empty(self) -> Option<NonEmptyBitboard> {
+        NonEmptyBitboard::new(self.0)
     }
 
     #[must_use]
@@ -305,38 +282,18 @@ mod tests {
     }
 
     #[test]
-    fn lsb_index_none_for_empty() {
-        assert_eq!(Bitboard::EMPTY.lsb_index(), None);
+    fn non_empty_returns_none_for_empty() {
+        assert_eq!(Bitboard::EMPTY.non_empty(), None);
     }
 
     #[test]
-    fn lsb_index_returns_lowest_set_bit() {
-        assert_eq!(Bitboard::from_bits(0b1010_0000).lsb_index(), Some(5));
-    }
-
-    #[test]
-    fn lsb_index_accepts_upper_bound() {
-        assert_eq!(Bitboard::from_bits(1_u64 << 63).lsb_index(), Some(63));
-    }
-
-    #[test]
-    fn msb_index_none_for_empty() {
-        assert_eq!(Bitboard::EMPTY.msb_index(), None);
-    }
-
-    #[test]
-    fn msb_index_returns_lower_bound() {
-        assert_eq!(Bitboard::from_bits(1).msb_index(), Some(0));
-    }
-
-    #[test]
-    fn msb_index_returns_highest_set_bit() {
-        assert_eq!(Bitboard::from_bits(0b1010_0000).msb_index(), Some(7));
-    }
-
-    #[test]
-    fn msb_index_accepts_upper_bound() {
-        assert_eq!(Bitboard::from_bits(1_u64 << 63).msb_index(), Some(63));
+    fn non_empty_returns_some_for_non_empty() {
+        let bb = Bitboard::from_bits(0b1010_0000);
+        assert_eq!(
+            bb.non_empty()
+                .map(crate::non_empty_bitboard::NonEmptyBitboard::bits),
+            Some(0b1010_0000)
+        );
     }
 
     #[test]
