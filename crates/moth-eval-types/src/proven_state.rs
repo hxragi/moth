@@ -63,6 +63,12 @@ impl ProvenState {
     }
 }
 
+impl From<ProvenState> for u8 {
+    fn from(state: ProvenState) -> Self {
+        state.to_u8()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use crate::{proven_state::ProvenState, wdl::Wdl};
@@ -181,5 +187,13 @@ mod tests {
     #[test]
     fn draw_value_in_is_draw() {
         assert!(ProvenState::is_draw(ProvenState::ProvenDraw));
+    }
+
+    #[test]
+    fn into_u8_return_all_value() {
+        assert_eq!(u8::from(ProvenState::Unknown), 0);
+        assert_eq!(u8::from(ProvenState::ProvenWin), 1);
+        assert_eq!(u8::from(ProvenState::ProvenDraw), 2);
+        assert_eq!(u8::from(ProvenState::ProvenLoss), 3);
     }
 }
