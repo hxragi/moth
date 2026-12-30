@@ -1,3 +1,6 @@
+default:
+    @just --list
+
 check:
     #!/usr/bin/env bash
     set -euo pipefail
