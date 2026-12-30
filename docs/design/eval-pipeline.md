@@ -71,3 +71,11 @@ If Worker B traverses into a `DagNode` whose `GPU_QUEUED` flag (bit 55 of `meta`
 
 * Worker B does **not** enqueue a duplicate GPU request and does **not** apply excessive virtual loss that would force it into garbage lines.
 * Instead, it registers a lightweight continuation (or yields to a secondary frontier branch) and shares the backpropagation result when the single in-flight batch completes.
+
+## 5. CPU-Only Mode
+
+When GPU inference (`eval-gpu`) is unavailable or explicitly disabled:
+- Evaluation runs exclusively on `eval-cpu` (SIMD NNUE with Finny Tables and Correction History).
+- Search stays in CPU PVS/Quiescence mode without GPU batching; no ring-buffer dispatcher is spawned.
+- GPU-only outputs (`HumanPolicy`, `FortressHead`, `TrapScore`) are disabled and reported as unavailable in the protocol.
+- `Uncertainty` and `MLH` fall back to search-derived proxies or remain unset until a GPU or external model is configured.
