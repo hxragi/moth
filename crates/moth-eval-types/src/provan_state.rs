@@ -1,3 +1,5 @@
+use crate::wdl::Wdl;
+
 #[repr(u8)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ProvenState {
@@ -20,6 +22,15 @@ impl ProvenState {
 
     pub const fn to_u8(self) -> u8 {
         self as u8
+    }
+
+    pub const fn to_wdl(self) -> Option<Wdl> {
+        match self {
+            ProvenState::ProvenWin => Some(Wdl::WIN),
+            ProvenState::ProvenDraw => Some(Wdl::DRAW),
+            ProvenState::ProvenLoss => Some(Wdl::LOSS),
+            ProvenState::Unknown => None,
+        }
     }
 
     #[must_use]
@@ -54,7 +65,7 @@ impl ProvenState {
 
 #[cfg(test)]
 mod tests {
-    use crate::provan_state::ProvenState;
+    use crate::{provan_state::ProvenState, wdl::Wdl};
 
     #[test]
     fn valid_value_in_from_u8() {
@@ -76,6 +87,20 @@ mod tests {
         assert_eq!(ProvenState::to_u8(ProvenState::ProvenWin), 1);
         assert_eq!(ProvenState::to_u8(ProvenState::ProvenDraw), 2);
         assert_eq!(ProvenState::to_u8(ProvenState::ProvenLoss), 3);
+    }
+
+    #[test]
+    fn all_value_in_to_wdl() {
+        assert_eq!(ProvenState::to_wdl(ProvenState::Unknown), None);
+        assert_eq!(ProvenState::to_wdl(ProvenState::ProvenWin), Some(Wdl::WIN));
+        assert_eq!(
+            ProvenState::to_wdl(ProvenState::ProvenDraw),
+            Some(Wdl::DRAW)
+        );
+        assert_eq!(
+            ProvenState::to_wdl(ProvenState::ProvenLoss),
+            Some(Wdl::LOSS)
+        );
     }
 
     #[test]
