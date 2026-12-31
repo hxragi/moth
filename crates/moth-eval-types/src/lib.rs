@@ -2,3 +2,4 @@
 
 pub mod proven_state;
 pub mod wdl;
+pub mod uncertainty;
