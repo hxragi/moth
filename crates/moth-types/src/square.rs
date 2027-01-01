@@ -43,26 +43,20 @@ mod tests {
 
     #[test]
     fn index_returns_stored_value() {
-        let Some(square) = Square::new(42) else {
-            panic!("expected valid square");
-        };
+        let square = Square(42);
         assert_eq!(square.index(), 42);
     }
 
     #[test]
     fn copy_preserves_square() {
-        let Some(original) = Square::new(12) else {
-            panic!("expected valid square");
-        };
+        let original = Square(12);
         let copied = original;
         assert_eq!(copied, original);
     }
 
     #[test]
     fn clone_preserves_square() {
-        let Some(original) = Square::new(12) else {
-            panic!("expected valid square");
-        };
+        let original = Square(12);
         #[allow(clippy::clone_on_copy)]
         let cloned = original.clone();
         assert_eq!(cloned, original);
@@ -70,9 +64,7 @@ mod tests {
 
     #[test]
     fn hash_writes_index_bytes() {
-        let Some(square) = Square::new(7) else {
-            panic!("expected valid square");
-        };
+        let square = Square(7);
         let mut hasher = RecordingHasher(0);
         square.hash(&mut hasher);
         assert_eq!(hasher.finish(), 7);
@@ -80,9 +72,7 @@ mod tests {
 
     #[test]
     fn debug_formats_square() {
-        let Some(square) = Square::new(0) else {
-            panic!("expected valid square");
-        };
+        let square = Square(0);
         let mut buf = [0u8; 32];
         let formatted = debug_to_slice(square, &mut buf);
         assert_ne!(formatted, "");
