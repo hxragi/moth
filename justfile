@@ -14,3 +14,6 @@ cov:
 ci-extra:
     cargo deny check
     cargo shear
+
+fmt:
+    cargo fmt --all
