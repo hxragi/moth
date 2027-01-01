@@ -86,3 +86,47 @@ pub const fn castling_key(rights: CastlingRights) -> u64 {
 pub const fn en_passant_key(square: Square) -> u64 {
     EN_PASSANT[(square.index() % 8) as usize]
 }
+
+#[cfg(test)]
+mod tests {
+    use crate::tables::{
+        CASTLING, EN_PASSANT, PIECE_SQUARE, SIDE_TO_MOVE, ZOBRIST_SEED, generate_table,
+    };
+
+    #[test]
+    fn const_generate_table() {
+        let table = generate_table(ZOBRIST_SEED);
+        assert_eq!(table.piece_square, PIECE_SQUARE);
+        assert_eq!(table.side_to_move, SIDE_TO_MOVE);
+        assert_eq!(table.en_passant, EN_PASSANT);
+        assert_eq!(table.castling, CASTLING);
+    }
+
+    #[test]
+    fn not_zero_generate_table() {
+        let table = generate_table(ZOBRIST_SEED);
+        for piece in table.piece_square {
+            for square in piece {
+                assert_ne!(square, 0);
+            }
+        }
+        assert_ne!(table.side_to_move, 0);
+        assert_eq!(table.castling[0], 0);
+        for &mask in &table.castling[1..] {
+            assert_ne!(mask, 0);
+        }
+        for file in table.en_passant {
+            assert_ne!(file, 0);
+        }
+    }
+
+    #[test]
+    fn equal_seed_generate_table() {
+        let first = generate_table(ZOBRIST_SEED);
+        let second = generate_table(ZOBRIST_SEED);
+        assert_eq!(first.piece_square, second.piece_square);
+        assert_eq!(first.side_to_move, second.side_to_move);
+        assert_eq!(first.castling, second.castling);
+        assert_eq!(first.en_passant, second.en_passant);
+    }
+}
