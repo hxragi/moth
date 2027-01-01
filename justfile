@@ -17,3 +17,6 @@ ci-extra:
 
 fmt:
     cargo fmt --all
+
+doc:
+    cargo doc --workspace --no-deps --all-features --open
