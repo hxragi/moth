@@ -1,4 +1,4 @@
-use crate::wdl::Wdl;
+use crate::{mlh::Mlh, uncertainty::Uncertainty, wdl::Wdl};
 
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Hash)]
 pub struct EvalPrior(u64);
@@ -24,19 +24,34 @@ impl EvalPrior {
     pub const fn wdl(self) -> Wdl {
         Wdl::valid_from_wdl(self.prior_win(), self.prior_draw(), self.prior_loss())
     }
+
+    pub const fn uncertainty(self) -> Uncertainty {
+        Uncertainty::from_raw(((self.0 >> Self::UNCERTAINTY_SHIFT) & Self::MASK) as u16)
+    }
+
+    pub const fn mlh(self) -> Mlh {
+        Mlh::from_raw((self.0 >> Self::MLH_SHIFT) as u16)
+    }
 }
 
 #[cfg(test)]
 mod tests {
-    use crate::{eval_prior::EvalPrior, wdl::Wdl};
+    use crate::{eval_prior::EvalPrior, mlh::Mlh, uncertainty::Uncertainty, wdl::Wdl};
 
     fn prior(raw: u64) -> EvalPrior {
         EvalPrior(raw)
     }
 
     fn wdl(win: u16, draw: u16) -> Wdl {
-        #[allow(clippy::unwrap_used)]
-        Wdl::from_wdl(win, draw, Wdl::SCALE - (win + draw)).unwrap()
+        Wdl::valid_from_wdl(win, draw, Wdl::SCALE - (win + draw))
+    }
+
+    fn unc(value: u16) -> Uncertainty {
+        Uncertainty::from_raw(value)
+    }
+
+    fn mlh(value: u16) -> Mlh {
+        Mlh::from_raw(value)
     }
 
     #[test]
@@ -139,6 +154,62 @@ mod tests {
         assert_eq!(
             EvalPrior::wdl(prior(7365 + (23497 << EvalPrior::PRIOR_DRAW_SHIFT))),
             wdl(7365, 23497)
+        );
+    }
+
+    #[test]
+    fn value_uncertainty() {
+        assert_eq!(
+            EvalPrior::uncertainty(prior(
+                (0xF234 << EvalPrior::MLH_SHIFT)
+                    | (0xAB76 << EvalPrior::UNCERTAINTY_SHIFT)
+                    | 0x63D5
+            )),
+            unc(0xAB76)
+        );
+        assert_eq!(
+            EvalPrior::uncertainty(prior(
+                (0x9D54 << EvalPrior::MLH_SHIFT)
+                    | (0xA52E << EvalPrior::UNCERTAINTY_SHIFT)
+                    | 0xC862
+            )),
+            unc(0xA52E)
+        );
+        assert_eq!(
+            EvalPrior::uncertainty(prior(
+                (0x50E2 << EvalPrior::MLH_SHIFT)
+                    | (0x690A << EvalPrior::UNCERTAINTY_SHIFT)
+                    | 0x6DBA
+            )),
+            unc(0x690A)
+        );
+    }
+
+    #[test]
+    fn value_mlh() {
+        assert_eq!(
+            EvalPrior::mlh(prior(
+                (0xF234 << EvalPrior::MLH_SHIFT)
+                    | (0xAB76 << EvalPrior::UNCERTAINTY_SHIFT)
+                    | 0x63D5
+            )),
+            mlh(0xF234)
+        );
+        assert_eq!(
+            EvalPrior::mlh(prior(
+                (0x9D54 << EvalPrior::MLH_SHIFT)
+                    | (0xA52E << EvalPrior::UNCERTAINTY_SHIFT)
+                    | 0xC862
+            )),
+            mlh(0x9D54)
+        );
+        assert_eq!(
+            EvalPrior::mlh(prior(
+                (0x50E2 << EvalPrior::MLH_SHIFT)
+                    | (0x690A << EvalPrior::UNCERTAINTY_SHIFT)
+                    | 0x6DBA
+            )),
+            mlh(0x50E2)
         );
     }
 }
