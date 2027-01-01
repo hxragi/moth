@@ -8,5 +8,3 @@ pub mod packed_move;
 pub mod piece;
 pub mod piece_type;
 pub mod square;
-
-pub use packed_move::Move;
