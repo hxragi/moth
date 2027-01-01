@@ -17,6 +17,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "moth-movegen"
+version = "0.1.0"
+dependencies = [
+ "moth-bitboard",
+ "moth-test-utils",
+ "moth-types",
+]
+
+[[package]]
 name = "moth-test-utils"
 version = "0.1.0"
 
