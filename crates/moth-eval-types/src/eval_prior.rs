@@ -1,0 +1,144 @@
+use crate::wdl::Wdl;
+
+#[derive(Debug, Clone, Copy, Eq, PartialEq, Hash)]
+pub struct EvalPrior(u64);
+
+impl EvalPrior {
+    pub const PRIOR_DRAW_SHIFT: u8 = 16;
+    pub const UNCERTAINTY_SHIFT: u8 = 32;
+    pub const MLH_SHIFT: u8 = 48;
+    pub const MASK: u64 = (1 << 16) - 1;
+
+    pub const fn prior_win(self) -> u16 {
+        (self.0 & Self::MASK) as u16
+    }
+
+    pub const fn prior_draw(self) -> u16 {
+        ((self.0 >> Self::PRIOR_DRAW_SHIFT) & Self::MASK) as u16
+    }
+
+    pub const fn prior_loss(self) -> u16 {
+        Wdl::SCALE - (self.prior_win() + self.prior_draw())
+    }
+
+    pub const fn wdl(self) -> Wdl {
+        Wdl::valid_from_wdl(self.prior_win(), self.prior_draw(), self.prior_loss())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::{eval_prior::EvalPrior, wdl::Wdl};
+
+    fn prior(raw: u64) -> EvalPrior {
+        EvalPrior(raw)
+    }
+
+    fn wdl(win: u16, draw: u16) -> Wdl {
+        #[allow(clippy::unwrap_used)]
+        Wdl::from_wdl(win, draw, Wdl::SCALE - (win + draw)).unwrap()
+    }
+
+    #[test]
+    fn only_prior_win_value() {
+        assert_eq!(EvalPrior::prior_win(prior(0)), 0);
+        assert_eq!(EvalPrior::prior_win(prior(1)), 1);
+        assert_eq!(EvalPrior::prior_win(prior(42)), 42);
+        assert_eq!(EvalPrior::prior_win(prior(u64::from(u16::MAX))), u16::MAX);
+    }
+
+    #[test]
+    fn prior_win_value() {
+        assert_eq!(
+            EvalPrior::prior_win(prior(205 << EvalPrior::PRIOR_DRAW_SHIFT)),
+            0
+        );
+        assert_eq!(
+            EvalPrior::prior_win(prior(1 + (29 << EvalPrior::UNCERTAINTY_SHIFT))),
+            1
+        );
+        assert_eq!(
+            EvalPrior::prior_win(prior(42 + (196 << EvalPrior::MLH_SHIFT))),
+            42
+        );
+        assert_eq!(
+            EvalPrior::prior_win(prior(
+                u64::from(u16::MAX) + (45 << EvalPrior::PRIOR_DRAW_SHIFT)
+            )),
+            u16::MAX
+        );
+    }
+
+    #[test]
+    fn only_prior_draw_value() {
+        assert_eq!(EvalPrior::prior_draw(prior(0)), 0);
+        assert_eq!(
+            EvalPrior::prior_draw(prior(1 << EvalPrior::PRIOR_DRAW_SHIFT)),
+            1
+        );
+        assert_eq!(
+            EvalPrior::prior_draw(prior(42 << EvalPrior::PRIOR_DRAW_SHIFT)),
+            42
+        );
+        assert_eq!(
+            EvalPrior::prior_draw(prior(u64::from(u16::MAX) << EvalPrior::PRIOR_DRAW_SHIFT)),
+            u16::MAX
+        );
+    }
+
+    #[test]
+    fn prior_draw_value() {
+        assert_eq!(EvalPrior::prior_draw(prior(205)), 0);
+        assert_eq!(
+            EvalPrior::prior_draw(prior(
+                (151 << EvalPrior::MLH_SHIFT) + (1 << EvalPrior::PRIOR_DRAW_SHIFT)
+            )),
+            1
+        );
+        assert_eq!(
+            EvalPrior::prior_draw(prior(
+                (2 << EvalPrior::UNCERTAINTY_SHIFT) + (42 << EvalPrior::PRIOR_DRAW_SHIFT)
+            )),
+            42
+        );
+        assert_eq!(
+            EvalPrior::prior_draw(prior(
+                (72 << EvalPrior::UNCERTAINTY_SHIFT)
+                    + (u64::from(u16::MAX) << EvalPrior::PRIOR_DRAW_SHIFT)
+            )),
+            u16::MAX
+        );
+    }
+
+    #[test]
+    fn prior_loss_value() {
+        assert_eq!(
+            EvalPrior::prior_loss(prior(9087 + (634 << EvalPrior::PRIOR_DRAW_SHIFT))),
+            Wdl::SCALE - (9087 + 634)
+        );
+        assert_eq!(
+            EvalPrior::prior_loss(prior(6465 + (1254 << EvalPrior::PRIOR_DRAW_SHIFT))),
+            Wdl::SCALE - (6465 + 1254)
+        );
+        assert_eq!(
+            EvalPrior::prior_loss(prior(8432 + (12348 << EvalPrior::PRIOR_DRAW_SHIFT))),
+            Wdl::SCALE - (8432 + 12348)
+        );
+    }
+
+    #[test]
+    fn value_wdl() {
+        assert_eq!(
+            EvalPrior::wdl(prior(2457 + (29378 << EvalPrior::PRIOR_DRAW_SHIFT))),
+            wdl(2457, 29378)
+        );
+        assert_eq!(
+            EvalPrior::wdl(prior(6933 + (53489 << EvalPrior::PRIOR_DRAW_SHIFT))),
+            wdl(6933, 53489)
+        );
+        assert_eq!(
+            EvalPrior::wdl(prior(7365 + (23497 << EvalPrior::PRIOR_DRAW_SHIFT))),
+            wdl(7365, 23497)
+        );
+    }
+}
