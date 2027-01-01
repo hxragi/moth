@@ -44,6 +44,10 @@ impl From<Mlh> for u16 {
 
 #[cfg(test)]
 mod tests {
+    use core::hash::{Hash, Hasher};
+
+    use moth_test_utils::{fmt_utils::debug_to_slice, hash_utils::RecordingHasher};
+
     use crate::mlh::Mlh;
 
     fn mlh(raw: u16) -> Mlh {
@@ -139,10 +143,52 @@ mod tests {
     }
 
     #[test]
-    fn value_from_u16_to_uncertainty() {
+    fn value_from_u16_to_mlh() {
         assert_eq!(Mlh::from(0), mlh(0));
         assert_eq!(Mlh::from(1), mlh(1));
         assert_eq!(Mlh::from(42), mlh(42));
         assert_eq!(Mlh::from(u16::MAX), mlh(u16::MAX));
+    }
+
+    #[test]
+    fn eq_is_reflexive() {
+        assert_eq!(mlh(1), mlh(1));
+    }
+
+    #[test]
+    fn ne_distinguishes_different_mlh() {
+        assert_ne!(mlh(1), mlh(2));
+    }
+
+    #[test]
+    fn copy_preserves_mlh() {
+        let original = mlh(1);
+        let copied = original;
+        assert_eq!(copied, original);
+    }
+
+    #[test]
+    fn clone_preserves_mlh() {
+        let original = mlh(1);
+        #[allow(clippy::clone_on_copy)]
+        let cloned = original.clone();
+        assert_eq!(cloned, original);
+    }
+
+    #[test]
+    fn hash_differs_for_different_mlh() {
+        let mut h1 = RecordingHasher(0);
+        mlh(1).hash(&mut h1);
+
+        let mut h2 = RecordingHasher(0);
+        mlh(2).hash(&mut h2);
+
+        assert_ne!(h1.finish(), h2.finish());
+    }
+
+    #[test]
+    fn debug_formats_without_panic() {
+        let mut buf = [0u8; 64];
+        assert_ne!(debug_to_slice(mlh(1), &mut buf), "");
     }
 }

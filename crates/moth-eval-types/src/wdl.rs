@@ -71,6 +71,10 @@ impl Wdl {
 
 #[cfg(test)]
 mod tests {
+    use core::hash::{Hash, Hasher};
+
+    use moth_test_utils::{fmt_utils::debug_to_slice, hash_utils::RecordingHasher};
+
     use crate::{proven_state::ProvenState, wdl::Wdl};
 
     fn wdl(win: u16, draw: u16) -> Wdl {
@@ -202,5 +206,47 @@ mod tests {
         let d = wdl(42, 52);
         let d_flip = wdl(Wdl::SCALE - (42 + 52), 52);
         assert_eq!(d.flip(), d_flip);
+    }
+
+    #[test]
+    fn eq_is_reflexive() {
+        assert_eq!(wdl(1, 2), wdl(1, 2));
+    }
+
+    #[test]
+    fn ne_distinguishes_different_wdl() {
+        assert_ne!(wdl(1, 2), wdl(2, 3));
+    }
+
+    #[test]
+    fn copy_preserves_wdl() {
+        let original = wdl(1, 2);
+        let copied = original;
+        assert_eq!(copied, original);
+    }
+
+    #[test]
+    fn clone_preserves_wdl() {
+        let original = wdl(1, 2);
+        #[allow(clippy::clone_on_copy)]
+        let cloned = original.clone();
+        assert_eq!(cloned, original);
+    }
+
+    #[test]
+    fn hash_differs_for_different_wdl() {
+        let mut h1 = RecordingHasher(0);
+        wdl(1, 2).hash(&mut h1);
+
+        let mut h2 = RecordingHasher(0);
+        wdl(2, 3).hash(&mut h2);
+
+        assert_ne!(h1.finish(), h2.finish());
+    }
+
+    #[test]
+    fn debug_formats_without_panic() {
+        let mut buf = [0u8; 64];
+        assert_ne!(debug_to_slice(wdl(1, 2), &mut buf), "");
     }
 }

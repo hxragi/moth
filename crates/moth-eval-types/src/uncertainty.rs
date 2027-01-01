@@ -31,6 +31,10 @@ impl From<Uncertainty> for u16 {
 mod tests {
     use crate::uncertainty::Uncertainty;
 
+    use core::hash::{Hash, Hasher};
+
+    use moth_test_utils::{fmt_utils::debug_to_slice, hash_utils::RecordingHasher};
+
     fn unc(value: u16) -> Uncertainty {
         Uncertainty(value)
     }
@@ -77,5 +81,47 @@ mod tests {
         assert_eq!(Uncertainty::from(1), unc(1));
         assert_eq!(Uncertainty::from(42), unc(42));
         assert_eq!(Uncertainty::from(u16::MAX), unc(u16::MAX));
+    }
+
+    #[test]
+    fn eq_is_reflexive() {
+        assert_eq!(unc(1), unc(1));
+    }
+
+    #[test]
+    fn ne_distinguishes_different_uncertainty() {
+        assert_ne!(unc(1), unc(2));
+    }
+
+    #[test]
+    fn copy_preserves_uncertainty() {
+        let original = unc(1);
+        let copied = original;
+        assert_eq!(copied, original);
+    }
+
+    #[test]
+    fn clone_preserves_uncertainty() {
+        let original = unc(1);
+        #[allow(clippy::clone_on_copy)]
+        let cloned = original.clone();
+        assert_eq!(cloned, original);
+    }
+
+    #[test]
+    fn hash_differs_for_different_uncertainty() {
+        let mut h1 = RecordingHasher(0);
+        unc(1).hash(&mut h1);
+
+        let mut h2 = RecordingHasher(0);
+        unc(2).hash(&mut h2);
+
+        assert_ne!(h1.finish(), h2.finish());
+    }
+
+    #[test]
+    fn debug_formats_without_panic() {
+        let mut buf = [0u8; 64];
+        assert_ne!(debug_to_slice(unc(1), &mut buf), "");
     }
 }

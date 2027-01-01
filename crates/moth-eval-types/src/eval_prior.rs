@@ -68,6 +68,10 @@ impl EvalPrior {
 
 #[cfg(test)]
 mod tests {
+    use core::hash::{Hash, Hasher};
+
+    use moth_test_utils::{fmt_utils::debug_to_slice, hash_utils::RecordingHasher};
+
     use crate::{eval_prior::EvalPrior, mlh::Mlh, uncertainty::Uncertainty, wdl::Wdl};
 
     fn prior(raw: u64) -> EvalPrior {
@@ -446,5 +450,47 @@ mod tests {
             )),
             EvalPrior::pack(wdl(0xA642, 0x16D6).flip(), unc(0x665B), mlh(0x28AE)),
         );
+    }
+
+    #[test]
+    fn eq_is_reflexive() {
+        assert_eq!(prior(1), prior(1));
+    }
+
+    #[test]
+    fn ne_distinguishes_different_prior() {
+        assert_ne!(prior(1), prior(2));
+    }
+
+    #[test]
+    fn copy_preserves_prior() {
+        let original = prior(1);
+        let copied = original;
+        assert_eq!(copied, original);
+    }
+
+    #[test]
+    fn clone_preserves_prior() {
+        let original = prior(1);
+        #[allow(clippy::clone_on_copy)]
+        let cloned = original.clone();
+        assert_eq!(cloned, original);
+    }
+
+    #[test]
+    fn hash_differs_for_different_prior() {
+        let mut h1 = RecordingHasher(0);
+        prior(1).hash(&mut h1);
+
+        let mut h2 = RecordingHasher(0);
+        prior(2).hash(&mut h2);
+
+        assert_ne!(h1.finish(), h2.finish());
+    }
+
+    #[test]
+    fn debug_formats_without_panic() {
+        let mut buf = [0u8; 64];
+        assert_ne!(debug_to_slice(prior(1), &mut buf), "");
     }
 }

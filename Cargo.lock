@@ -12,6 +12,9 @@ dependencies = [
 [[package]]
 name = "moth-eval-types"
 version = "0.1.0"
+dependencies = [
+ "moth-test-utils",
+]
 
 [[package]]
 name = "moth-ids"

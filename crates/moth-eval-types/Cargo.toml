@@ -5,7 +5,10 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 
-[dependencies]
-
 [lints]
 workspace = true
+
+[dependencies]
+
+[dev-dependencies]
+moth-test-utils = { path = "../moth-test-utils" }

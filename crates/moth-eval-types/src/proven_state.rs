@@ -71,6 +71,10 @@ impl From<ProvenState> for u8 {
 
 #[cfg(test)]
 mod tests {
+    use core::hash::{Hash, Hasher};
+
+    use moth_test_utils::{fmt_utils::debug_to_slice, hash_utils::RecordingHasher};
+
     use crate::{proven_state::ProvenState, wdl::Wdl};
 
     #[test]
@@ -195,5 +199,47 @@ mod tests {
         assert_eq!(u8::from(ProvenState::ProvenWin), 1);
         assert_eq!(u8::from(ProvenState::ProvenDraw), 2);
         assert_eq!(u8::from(ProvenState::ProvenLoss), 3);
+    }
+
+    #[test]
+    fn eq_is_reflexive() {
+        assert_eq!(ProvenState::ProvenWin, ProvenState::ProvenWin);
+    }
+
+    #[test]
+    fn ne_distinguishes_different_proven() {
+        assert_ne!(ProvenState::ProvenWin, ProvenState::ProvenLoss);
+    }
+
+    #[test]
+    fn copy_preserves_proven() {
+        let original = ProvenState::ProvenDraw;
+        let copied = original;
+        assert_eq!(copied, original);
+    }
+
+    #[test]
+    fn clone_preserves_proven() {
+        let original = ProvenState::ProvenDraw;
+        #[allow(clippy::clone_on_copy)]
+        let cloned = original.clone();
+        assert_eq!(cloned, original);
+    }
+
+    #[test]
+    fn hash_differs_for_different_proven() {
+        let mut h1 = RecordingHasher(0);
+        ProvenState::ProvenWin.hash(&mut h1);
+
+        let mut h2 = RecordingHasher(0);
+        ProvenState::ProvenLoss.hash(&mut h2);
+
+        assert_ne!(h1.finish(), h2.finish());
+    }
+
+    #[test]
+    fn debug_formats_without_panic() {
+        let mut buf = [0u8; 64];
+        assert_ne!(debug_to_slice(ProvenState::ProvenDraw, &mut buf), "");
     }
 }
