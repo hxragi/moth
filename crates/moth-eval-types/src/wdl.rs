@@ -32,7 +32,7 @@ impl Wdl {
         None
     }
 
-    pub const fn validated_from_wdl(win: u16, draw: u16, loss: u16) -> Self {
+    pub const fn valid_from_wdl(win: u16, draw: u16, loss: u16) -> Self {
         assert!(
             (win as u32) + (draw as u32) + (loss as u32) == (Self::SCALE as u32),
             "win + draw + loss must equal scale"
@@ -89,7 +89,7 @@ mod tests {
     }
 
     #[test]
-    fn sum_win_and_draw_and_loss_equal() {
+    fn sum_win_and_draw_and_loss_equal_scale_in_from_wdl() {
         assert_eq!(Wdl::from_wdl(0, 0, Wdl::SCALE), Some(wdl(0, 0)));
         assert_eq!(Wdl::from_wdl(0, Wdl::SCALE, 0), Some(wdl(0, Wdl::SCALE)));
         assert_eq!(Wdl::from_wdl(Wdl::SCALE, 0, 0), Some(wdl(Wdl::SCALE, 0)));
@@ -105,6 +105,39 @@ mod tests {
             Wdl::from_wdl(Wdl::SCALE - (42 + 52), 42, 52),
             Some(wdl(Wdl::SCALE - (42 + 52), 42))
         );
+    }
+
+    #[test]
+    fn sum_win_and_draw_and_loss_not_equal_scale_in_from_wdl() {
+        assert!(Wdl::from_wdl(0, 1, Wdl::SCALE).is_none());
+        assert!(Wdl::from_wdl(Wdl::SCALE - 2, 2, 1).is_none());
+        assert!(Wdl::from_wdl(Wdl::SCALE, Wdl::SCALE, Wdl::SCALE).is_none());
+        assert!(Wdl::from_wdl(Wdl::SCALE / 2, Wdl::SCALE / 2, 2).is_none());
+    }
+
+    #[test]
+    fn sum_win_and_draw_and_loss_equal_scale_in_valid_from_wdl() {
+        assert_eq!(Wdl::valid_from_wdl(0, 0, Wdl::SCALE), wdl(0, 0));
+        assert_eq!(Wdl::valid_from_wdl(0, Wdl::SCALE, 0), wdl(0, Wdl::SCALE));
+        assert_eq!(Wdl::valid_from_wdl(Wdl::SCALE, 0, 0), wdl(Wdl::SCALE, 0));
+        assert_eq!(
+            Wdl::valid_from_wdl(42, 52, Wdl::SCALE - (42 + 52)),
+            wdl(42, 52)
+        );
+        assert_eq!(
+            Wdl::valid_from_wdl(42, Wdl::SCALE - (42 + 52), 52),
+            wdl(42, Wdl::SCALE - (42 + 52))
+        );
+        assert_eq!(
+            Wdl::valid_from_wdl(Wdl::SCALE - (42 + 52), 42, 52),
+            wdl(Wdl::SCALE - (42 + 52), 42)
+        );
+    }
+
+    #[test]
+    #[should_panic(expected = "win + draw + loss must equal scale")]
+    fn sum_win_and_draw_and_loss_not_equal_scale_in_valid_from_wdl() {
+        Wdl::valid_from_wdl(Wdl::SCALE - 1, 1, 1);
     }
 
     #[test]
