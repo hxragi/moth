@@ -32,6 +32,10 @@ impl Wdl {
         None
     }
 
+    /// # Panics
+    ///
+    /// Panics if `win + draw + loss != Wdl::SCALE` (`65535`).
+    /// Prefer [`Self::from_wdl`] if the inputs are not already guaranteed to be valid.
     pub const fn valid_from_wdl(win: u16, draw: u16, loss: u16) -> Self {
         assert!(
             (win as u32) + (draw as u32) + (loss as u32) == (Self::SCALE as u32),
