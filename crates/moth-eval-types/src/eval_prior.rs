@@ -32,6 +32,38 @@ impl EvalPrior {
     pub const fn mlh(self) -> Mlh {
         Mlh::from_raw((self.0 >> Self::MLH_SHIFT) as u16)
     }
+
+    #[must_use]
+    pub const fn pack(wdl: Wdl, uncertainty: Uncertainty, mlh: Mlh) -> Self {
+        Self(
+            wdl.win() as u64
+                | (wdl.draw() as u64) << Self::PRIOR_DRAW_SHIFT
+                | (uncertainty.raw() as u64) << Self::UNCERTAINTY_SHIFT
+                | (mlh.raw() as u64) << Self::MLH_SHIFT,
+        )
+    }
+
+    pub const fn unpack(self) -> (Wdl, Uncertainty, Mlh) {
+        (self.wdl(), self.uncertainty(), self.mlh())
+    }
+
+    pub const fn from_raw(raw: u64) -> Option<Self> {
+        let win = (raw & Self::MASK) as u16;
+        let draw = ((raw >> Self::PRIOR_DRAW_SHIFT) & Self::MASK) as u16;
+        if win.checked_add(draw).is_some() {
+            return Some(Self(raw));
+        }
+        None
+    }
+
+    pub const fn raw(self) -> u64 {
+        self.0
+    }
+
+    #[must_use]
+    pub const fn flip(self) -> Self {
+        Self::pack(self.wdl().flip(), self.uncertainty(), self.mlh())
+    }
 }
 
 #[cfg(test)]
@@ -210,6 +242,209 @@ mod tests {
                     | 0x6DBA
             )),
             mlh(0x50E2)
+        );
+    }
+
+    #[test]
+    fn value_pack() {
+        assert_eq!(
+            EvalPrior::pack(wdl(0x1, 0x2), unc(0x3), mlh(0x4)),
+            prior(
+                0x1 | (0x2 << EvalPrior::PRIOR_DRAW_SHIFT)
+                    | (0x3 << EvalPrior::UNCERTAINTY_SHIFT)
+                    | (0x4 << EvalPrior::MLH_SHIFT)
+            )
+        );
+        assert_eq!(
+            EvalPrior::pack(wdl(0x632, 0x156), unc(0x6345), mlh(0x5163)),
+            prior(
+                0x632
+                    | (0x156 << EvalPrior::PRIOR_DRAW_SHIFT)
+                    | (0x6345 << EvalPrior::UNCERTAINTY_SHIFT)
+                    | (0x5163 << EvalPrior::MLH_SHIFT)
+            )
+        );
+        assert_eq!(
+            EvalPrior::pack(wdl(0xA642, 0x16D6), unc(0x665B), mlh(0x28AE)),
+            prior(
+                0xA642
+                    | (0x16D6 << EvalPrior::PRIOR_DRAW_SHIFT)
+                    | (0x665B << EvalPrior::UNCERTAINTY_SHIFT)
+                    | (0x28AE << EvalPrior::MLH_SHIFT)
+            )
+        );
+    }
+
+    #[test]
+    fn value_unpack() {
+        assert_eq!(
+            EvalPrior::unpack(prior(
+                0xA642
+                    | (0x16D6 << EvalPrior::PRIOR_DRAW_SHIFT)
+                    | (0x665B << EvalPrior::UNCERTAINTY_SHIFT)
+                    | (0x28AE << EvalPrior::MLH_SHIFT)
+            )),
+            (wdl(0xA642, 0x16D6), unc(0x665B), mlh(0x28AE))
+        );
+        assert_eq!(
+            EvalPrior::unpack(prior(
+                0x1 | (0x2 << EvalPrior::PRIOR_DRAW_SHIFT)
+                    | (0x3 << EvalPrior::UNCERTAINTY_SHIFT)
+                    | (0x4 << EvalPrior::MLH_SHIFT)
+            )),
+            (wdl(0x1, 0x2), unc(0x3), mlh(0x4))
+        );
+        assert_eq!(
+            EvalPrior::unpack(prior(
+                0x632
+                    | (0x156 << EvalPrior::PRIOR_DRAW_SHIFT)
+                    | (0x6345 << EvalPrior::UNCERTAINTY_SHIFT)
+                    | (0x5163 << EvalPrior::MLH_SHIFT)
+            )),
+            (wdl(0x632, 0x156), unc(0x6345), mlh(0x5163))
+        );
+    }
+
+    #[test]
+    fn valid_value_from_raw() {
+        assert_eq!(
+            EvalPrior::from_raw(
+                0xA642
+                    | (0x16D6 << EvalPrior::PRIOR_DRAW_SHIFT)
+                    | (0x665B << EvalPrior::UNCERTAINTY_SHIFT)
+                    | (0x28AE << EvalPrior::MLH_SHIFT)
+            ),
+            Some(prior(
+                0xA642
+                    | (0x16D6 << EvalPrior::PRIOR_DRAW_SHIFT)
+                    | (0x665B << EvalPrior::UNCERTAINTY_SHIFT)
+                    | (0x28AE << EvalPrior::MLH_SHIFT)
+            ))
+        );
+        assert_eq!(
+            EvalPrior::from_raw(
+                0x1 | (0x2 << EvalPrior::PRIOR_DRAW_SHIFT)
+                    | (0x3 << EvalPrior::UNCERTAINTY_SHIFT)
+                    | (0x4 << EvalPrior::MLH_SHIFT)
+            ),
+            Some(prior(
+                0x1 | (0x2 << EvalPrior::PRIOR_DRAW_SHIFT)
+                    | (0x3 << EvalPrior::UNCERTAINTY_SHIFT)
+                    | (0x4 << EvalPrior::MLH_SHIFT)
+            ))
+        );
+        assert_eq!(
+            EvalPrior::from_raw(
+                0x632
+                    | (0x156 << EvalPrior::PRIOR_DRAW_SHIFT)
+                    | (0x6345 << EvalPrior::UNCERTAINTY_SHIFT)
+                    | (0x5163 << EvalPrior::MLH_SHIFT)
+            ),
+            Some(prior(
+                0x632
+                    | (0x156 << EvalPrior::PRIOR_DRAW_SHIFT)
+                    | (0x6345 << EvalPrior::UNCERTAINTY_SHIFT)
+                    | (0x5163 << EvalPrior::MLH_SHIFT)
+            ))
+        );
+    }
+
+    #[test]
+    fn invalid_value_from_raw() {
+        assert_eq!(
+            EvalPrior::from_raw(
+                0xFFFF
+                    | (0x1 << EvalPrior::PRIOR_DRAW_SHIFT)
+                    | (0x665B << EvalPrior::UNCERTAINTY_SHIFT)
+                    | (0x28AE << EvalPrior::MLH_SHIFT)
+            ),
+            None
+        );
+        assert_eq!(
+            EvalPrior::from_raw(
+                (0xFFFF - 1)
+                    | (2 << EvalPrior::PRIOR_DRAW_SHIFT)
+                    | (0xD1612 << EvalPrior::UNCERTAINTY_SHIFT)
+                    | (0xF6B3 << EvalPrior::MLH_SHIFT)
+            ),
+            None
+        );
+        assert_eq!(
+            EvalPrior::from_raw(
+                (0xFFFF / 2 + 1)
+                    | ((0xFFFF / 2 + 1) << EvalPrior::PRIOR_DRAW_SHIFT)
+                    | (0x665B << EvalPrior::UNCERTAINTY_SHIFT)
+                    | (0x28AE << EvalPrior::MLH_SHIFT)
+            ),
+            None
+        );
+    }
+
+    #[test]
+    fn value_raw() {
+        assert_eq!(
+            EvalPrior::raw(prior(
+                0xA642
+                    | (0x16D6 << EvalPrior::PRIOR_DRAW_SHIFT)
+                    | (0x665B << EvalPrior::UNCERTAINTY_SHIFT)
+                    | (0x28AE << EvalPrior::MLH_SHIFT)
+            )),
+            0xA642
+                | (0x16D6 << EvalPrior::PRIOR_DRAW_SHIFT)
+                | (0x665B << EvalPrior::UNCERTAINTY_SHIFT)
+                | (0x28AE << EvalPrior::MLH_SHIFT)
+        );
+        assert_eq!(
+            EvalPrior::raw(prior(
+                0x1 | (0x2 << EvalPrior::PRIOR_DRAW_SHIFT)
+                    | (0x3 << EvalPrior::UNCERTAINTY_SHIFT)
+                    | (0x4 << EvalPrior::MLH_SHIFT)
+            )),
+            0x1 | (0x2 << EvalPrior::PRIOR_DRAW_SHIFT)
+                | (0x3 << EvalPrior::UNCERTAINTY_SHIFT)
+                | (0x4 << EvalPrior::MLH_SHIFT)
+        );
+        assert_eq!(
+            EvalPrior::raw(prior(
+                0x632
+                    | (0x156 << EvalPrior::PRIOR_DRAW_SHIFT)
+                    | (0x6345 << EvalPrior::UNCERTAINTY_SHIFT)
+                    | (0x5163 << EvalPrior::MLH_SHIFT)
+            )),
+            0x632
+                | (0x156 << EvalPrior::PRIOR_DRAW_SHIFT)
+                | (0x6345 << EvalPrior::UNCERTAINTY_SHIFT)
+                | (0x5163 << EvalPrior::MLH_SHIFT)
+        );
+    }
+
+    #[test]
+    fn value_flip() {
+        assert_eq!(
+            EvalPrior::flip(prior(
+                0x1 | (0x2 << EvalPrior::PRIOR_DRAW_SHIFT)
+                    | (0x3 << EvalPrior::UNCERTAINTY_SHIFT)
+                    | (0x4 << EvalPrior::MLH_SHIFT)
+            )),
+            EvalPrior::pack(wdl(0x1, 0x2).flip(), unc(0x3), mlh(0x4))
+        );
+        assert_eq!(
+            EvalPrior::flip(prior(
+                0x632
+                    | (0x156 << EvalPrior::PRIOR_DRAW_SHIFT)
+                    | (0x6345 << EvalPrior::UNCERTAINTY_SHIFT)
+                    | (0x5163 << EvalPrior::MLH_SHIFT)
+            )),
+            EvalPrior::pack(wdl(0x632, 0x156).flip(), unc(0x6345), mlh(0x5163)),
+        );
+        assert_eq!(
+            EvalPrior::flip(prior(
+                0xA642
+                    | (0x16D6 << EvalPrior::PRIOR_DRAW_SHIFT)
+                    | (0x665B << EvalPrior::UNCERTAINTY_SHIFT)
+                    | (0x28AE << EvalPrior::MLH_SHIFT)
+            )),
+            EvalPrior::pack(wdl(0xA642, 0x16D6).flip(), unc(0x665B), mlh(0x28AE)),
         );
     }
 }
