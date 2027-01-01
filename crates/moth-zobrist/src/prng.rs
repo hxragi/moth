@@ -59,4 +59,16 @@ mod tests {
             assert_ne!(rng.next_value_non_zero(), 0);
         }
     }
+
+    #[test]
+    fn next_value_non_zero_skips_zero_value() {
+        let zero_seed = 0_u64.wrapping_sub(0x9e37_79b9_7f4a_7c15);
+        let mut base = SplitMix64::new(zero_seed);
+        assert_eq!(base.next_value(), 0);
+        let value = base.next_value();
+        assert_ne!(value, 0);
+
+        let mut base = SplitMix64::new(zero_seed);
+        assert_eq!(base.next_value_non_zero(), value);
+    }
 }
