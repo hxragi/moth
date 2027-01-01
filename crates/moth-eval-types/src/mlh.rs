@@ -13,8 +13,8 @@ impl Mlh {
         self.0
     }
 
-    pub const fn from_plies(pils: u8) -> Self {
-        Self((pils as u16) << Self::FRAC_BITS)
+    pub const fn from_plies(plies: u8) -> Self {
+        Self((plies as u16) << Self::FRAC_BITS)
     }
 
     pub const fn plies(self) -> u8 {
@@ -67,7 +67,7 @@ mod tests {
     }
 
     #[test]
-    fn value_from_pils() {
+    fn value_from_plies() {
         assert_eq!(Mlh::from_plies(0), mlh(0));
         assert_eq!(Mlh::from_plies(1), mlh(1 << Mlh::FRAC_BITS));
         assert_eq!(Mlh::from_plies(42), mlh(42 << Mlh::FRAC_BITS));
@@ -78,7 +78,7 @@ mod tests {
     }
 
     #[test]
-    fn value_only_pils() {
+    fn value_only_plies() {
         assert_eq!(Mlh::plies(mlh(0)), 0);
         assert_eq!(Mlh::plies(mlh(1 << Mlh::FRAC_BITS)), 1);
         assert_eq!(Mlh::plies(mlh(42 << Mlh::FRAC_BITS)), 42);
