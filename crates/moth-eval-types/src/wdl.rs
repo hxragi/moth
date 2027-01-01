@@ -32,6 +32,14 @@ impl Wdl {
         None
     }
 
+    pub const fn validated_from_wdl(win: u16, draw: u16, loss: u16) -> Self {
+        assert!(
+            (win as u32) + (draw as u32) + (loss as u32) == (Self::SCALE as u32),
+            "win + draw + loss must equal scale"
+        );
+        Self { win, draw }
+    }
+
     pub const fn from_proven(state: ProvenState) -> Option<Self> {
         state.to_wdl()
     }
